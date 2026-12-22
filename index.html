@@ -2,12 +2,12 @@
 <html lang="tr"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>VitesTopuzu</title>
+<title>VitesEnGo</title>
 <meta name="theme-color" content="#0b1020">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="VitesTopuzu">
+<meta name="apple-mobile-web-app-title" content="VitesEnGo">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -62,15 +62,15 @@ video{width:100%;aspect-ratio:16/9;background:#000;border-radius:18px}
 .cat b{font-size:18px}.cat p{margin:3px 0 0;color:var(--mut);font-size:13px}.cat .arr{margin-left:auto;font-size:24px}
 .switch{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.1)}
 .switch input{width:52px;height:31px;accent-color:#34c759;margin:0}
-#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 35%,#2a376e,#070a18 70%);display:grid;place-items:center;text-align:center;transition:opacity .45s}
-#intro img{width:min(62vw,300px);border-radius:28%;box-shadow:0 25px 70px rgba(0,0,0,.55);animation:pop 1.1s ease both}
-#intro h1{font-size:42px;margin:18px 0 4px}#intro p{color:#ffd54d;font-weight:700}
+#intro{position:fixed;inset:0;z-index:100;background:#041236;display:grid;place-items:center;text-align:center;transition:opacity .45s}
+#intro video{width:min(100vw,560px);height:100dvh;object-fit:cover;background:#041236;border-radius:0;aspect-ratio:auto}
+.introSkip{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 26px);color:rgba(220,230,255,.85);font-size:13px;font-weight:600;text-shadow:0 1px 8px #000}
 @keyframes pop{from{transform:scale(.72) rotate(-4deg);opacity:0}to{transform:scale(1);opacity:1}}
 .hidden{display:none!important}.prog{height:5px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;background:#ff3b30}
 @media(max-width:380px){.greet{font-size:25px}.tile{min-height:118px;padding:14px}.tile h3{font-size:18px}#speedPill small{display:none}}
 </style></head>
 <body>
-<div id="intro" class="hidden"><div><img src="assets/logo.png" alt="VitesTopuzu"><h1>VitesTopuzu</h1><p>VitesHub — made by C.Er</p><div class="mut">Atlamak için dokun</div></div></div>
+<div id="intro" class="hidden"><video id="introVideo" src="assets/acilis.mp4" poster="assets/acilis-poster.jpg" muted playsinline webkit-playsinline preload="auto"></video><div class="introSkip">Atlamak için dokun</div></div>
 <main id="app"></main>
 <script>
 "use strict";
@@ -100,9 +100,9 @@ function home(){
  applyLook();
  const now=new Date(),date=now.toLocaleDateString(S.lang==="ar"?"ar":S.lang,{weekday:"long",day:"numeric",month:"long"});
  $("#app").innerHTML=`
- <header><div><div class="greet">${greeting()}</div><div class="date">${esc(date)}</div><div class="brand">VitesTopuzu • VitesHub — made by C.Er</div></div>
+ <header><div><div class="greet">${greeting()}</div><div class="date">${esc(date)}</div><div class="brand">VitesEnGo • Vitese at ve git! • VitesHub — made by C.Er</div></div>
  <div><div class="clock" id="clock"></div><button id="speedPill" onclick="go('speed')"><span class="sign" id="pillLimit">${limit||"--"}</span><span><b id="pillSpeed">${Math.round(speedKmh)}</b> km/sa<br><small id="pillRoad">${esc(road||"Limit bilinmiyor")}</small></span></button></div></header>
- <section class="card" id="install"><b>📱 iPhone'a uygulama gibi ekle</b><p class="sub">Safari'de alttaki <b>Paylaş</b> düğmesine bas, sonra <b>Ana Ekrana Ekle</b> seç. VitesTopuzu simgesi ana ekranına gelir.</p></section>
+ <section class="card" id="install"><b>📱 iPhone'a uygulama gibi ekle</b><p class="sub">Safari'de alttaki <b>Paylaş</b> düğmesine bas, sonra <b>Ana Ekrana Ekle</b> seç. VitesEnGo simgesi ana ekranına gelir.</p></section>
  <div class="grid">${tiles.map(([id,ic,c1,c2])=>`<button class="tile" style="--c1:${c1};--c2:${c2}" onclick="go('${id}')"><span class="arr">›</span><span class="ic">${ic}</span><h3>${t(id)}</h3><p>${t(id+"S")}</p></button>`).join("")}</div>
  <section class="card warn"><b>iPhone notu:</b> <span class="sub">Ekran kapalıyken ses ve bazı IPTV yayınları Safari sınırları nedeniyle durabilir veya açılmayabilir.</span></section>`;
  tickClock();
@@ -215,12 +215,12 @@ const LANGS=[["tr","Türkçe"],["nl","Nederlands"],["en","English"],["de","Deuts
 function settingsScreen(open=""){
  const cat=(id,ic,title,sub,body)=>`<button class="cat" onclick="settingsScreen('${open===id?"":id}')"><span class="ic">${ic}</span><span><b>${title}</b><p>${sub}</p></span><span class="arr">${open===id?"⌄":"›"}</span></button>${open===id?`<section class="card">${body}</section>`:""}`;
  const sw=(key,label,sub)=>`<div class="switch"><span><b>${label}</b><br><small class="mut">${sub}</small></span><input type="checkbox" ${S[key]?"checked":""} onchange="S.${key}=this.checked;save();applyLook()"></div>`;
- $("#app").innerHTML=head(t("settings"),"VitesTopuzu iPhone Web")+`
+ $("#app").innerHTML=head(t("settings"),"VitesEnGo iPhone Web")+`
  ${cat("gorunum","🎨","Görünüm","Tema, desen ve dil",`
    <label>Dil</label><select onchange="S.lang=this.value;save();settingsScreen('gorunum')">${LANGS.map(([v,n])=>`<option value="${v}" ${S.lang===v?"selected":""}>${n}</option>`).join("")}</select>
    <button class="btn block sec" onclick="themesScreen()">🎨 Temayı Değiştir</button>
    ${sw("night","Gece modu","Ekranı karartır")}
-   ${sw("intro","Giriş animasyonu","Açılışta kısa logo animasyonu")}`)}
+   ${sw("intro","Giriş videosu","Açılışta kısa video (dokununca atlanır)")}`)}
  ${cat("surus","🚗","Sürüş uyarıları","Kamera, hız ve park",`
    ${sw("voice","Sesli kamera uyarısı","500 m kala Türkçe uyarı")}
    <button class="btn block sec" onclick="go('radar')">📷 Vites Radar'ı Aç</button>
@@ -229,13 +229,13 @@ function settingsScreen(open=""){
  ${cat("ses","🔊","Ses ve video","Radyo ve IPTV notları",`<p class="sub">Ekran kapalıyken ses ve bazı IPTV yayınları iPhone/Safari tarafından durdurulabilir. Bu Apple sınırıdır.</p><button class="btn block sec" onclick="go('radio')">📻 Radyo</button><button class="btn block sec" onclick="go('tv')">📺 TV / IPTV</button>`)}
  ${cat("ana","🏠","Ana ekran","Kısayollar ve adresler",`<button class="btn block sec" onclick="go('homework')">🏠 Ev / İş Adresleri</button><button class="btn block sec" onclick="go('themes')">🎨 Temalar</button>`)}
  ${cat("sistem","🧩","Sistem","Güncelleme ve hakkında",`
-   <p><b>Sürüm:</b> iPhone Web v1.0</p>
-   <p class="sub"><b>Yenilikler:</b> İlk iPhone web sürümü; kutucuklar, hız tabelası, radar, temalar, tek IPTV (M3U/Xtream/Stalker), profil adı, EPG, ebeveyn kilidi.</p>
+   <p><b>Sürüm:</b> iPhone Web v1.1</p>
+   <p class="sub"><b>Yenilikler v1.1:</b> Yeni isim VitesEnGo — Vitese at ve git! Yeni logo ve açılış videosu (gözlüğünü çıkarıp 👍 yapıyor; dokununca atlanır, ayarlardan kapatılır). Kutucuklar, hız tabelası, radar, temalar, tek IPTV (M3U/Xtream/Stalker), profil adı, EPG, ebeveyn kilidi aynen duruyor.</p>
    <button class="btn block sec" onclick="location.reload(true)">🔄 Güncellemeyi Kontrol Et</button>`)}
  ${cat("onar","🛠️","Onarma ekranı","Bir şey çalışmıyorsa",`
    <p class="sub">Konum için Safari ayarlarından konum iznini aç. IPTV açılmıyorsa yayın adresi veya CORS engeli olabilir.</p>
    <button class="btn block sec" onclick="if(confirm('Ayarlar sıfırlansın mı? IPTV profilleri de silinir.')){localStorage.clear();location.reload()}">Ayarları Sıfırla</button>`)}
- <section class="card center"><img src="assets/logo.png" style="width:92px;border-radius:24%"><h3>VitesTopuzu</h3><p class="mut">iPhone Web v1.0<br>VitesHub — made by C.Er</p></section>`;
+ <section class="card center"><img src="assets/logo.png" style="width:92px;border-radius:24%"><h3>VitesEnGo</h3><p class="mut">Vitese at ve git!<br>iPhone Web v1.1<br>VitesHub — made by C.Er</p></section>`;
 }
 let iptvTab="home",iptvItems=[],iptvCats=[],iptvCat="Tümü",epg={},iptvKind="live";
 function activeProfile(){return S.profiles[S.active]||null}
@@ -374,7 +374,7 @@ function iptvSettings(){
  <h3>Oynatıcı Ayarları</h3><p class="sub">HLS yayınları Safari'nin kendi oynatıcısıyla açılır.</p></section>
  <section class="card"><h3>Ebeveyn Kilidi</h3><label>PIN (boş bırakırsan kapalı)</label><input id="pin" inputmode="numeric" value="${esc(S.pin)}"><button class="btn block" onclick="S.pin=$('#pin').value.trim();save();alert('PIN kaydedildi')">PIN Kaydet</button>
  <button class="btn block sec" onclick="S.recent=[];save();alert('Geçmiş temizlendi')">Geçmişi Temizle</button></section>
- <section class="card center"><h3>Hakkında</h3><p class="mut">VitesTopuzu iPhone Web v1.0<br>VitesHub — made by C.Er</p></section>`);
+ <section class="card center"><h3>Hakkında</h3><p class="mut">VitesEnGo iPhone Web v1.1<br>Vitese at ve git!<br>VitesHub — made by C.Er</p></section>`);
 }
 function go(id){
  window.scrollTo(0,0);
@@ -389,9 +389,10 @@ function go(id){
  home();
 }
 applyLook();home();
-if(S.intro){const intro=$("#intro");intro.classList.remove("hidden");
- const hide=()=>{intro.style.opacity="0";setTimeout(()=>intro.classList.add("hidden"),460)};
- intro.onclick=hide;setTimeout(hide,2500);}
+if(S.intro){const intro=$("#intro"),vid=$("#introVideo");intro.classList.remove("hidden");
+ let done=false;const hide=()=>{if(done)return;done=true;try{vid.pause()}catch(e){}intro.style.opacity="0";setTimeout(()=>intro.classList.add("hidden"),460)};
+ intro.onclick=hide;vid.addEventListener("ended",hide);vid.addEventListener("error",()=>setTimeout(hide,1200));
+ const pr=vid.play();if(pr&&pr.catch)pr.catch(()=>{});setTimeout(hide,6500);}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body></html>
