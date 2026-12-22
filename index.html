@@ -37,7 +37,13 @@ header{display:flex;gap:12px;align-items:flex-start;justify-content:space-betwee
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 10px;margin-top:16px}
 .tile{border:0;text-align:center;color:#fff;background:transparent;padding:0;min-height:0;cursor:pointer}
 .tile:active{transform:scale(.98)}
-.tile .ic{font-size:34px;width:100%;aspect-ratio:1;border-radius:24%;background:linear-gradient(145deg,var(--c1),var(--c2));display:grid;place-items:center;box-shadow:0 10px 22px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.45);text-shadow:0 2px 6px rgba(0,0,0,.35)}
+.tile .ic{width:100%;aspect-ratio:1;border-radius:24%;display:block;object-fit:cover;box-shadow:0 10px 22px rgba(0,0,0,.45)}
+.radiobar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);width:min(560px,calc(100% - 18px));display:flex;align-items:center;gap:8px;background:rgba(12,15,28,.94);border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:9px 10px;z-index:30;backdrop-filter:blur(14px)}
+.radiobar img{width:48px;height:48px;border-radius:14px}
+.radiobar .rt{flex:1;min-width:0}.radiobar .rt b{display:block;font-size:15px}.radiobar .rt small{color:var(--mut)}
+.radiobar button{border:0;background:transparent;color:#fff;font-size:17px;padding:6px}
+.radiobar .play{width:46px;height:46px;border-radius:50%;background:#fff;color:#14141e;font-size:19px;flex:none}
+.radiobar .rbtn{background:linear-gradient(135deg,#ff6a00,#ff4800);border-radius:18px;padding:12px 14px;font-weight:800;font-size:15px}
 .tile h3{margin:7px 0 1px;font-size:13px;line-height:1.15;text-shadow:0 1px 6px rgba(0,0,0,.6)}.tile p{margin:0;color:#c7d2ea;font-size:10.5px;line-height:1.2;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .tile .arr{display:none}
 .card{background:var(--card);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:16px;margin:13px 0;backdrop-filter:blur(12px);box-shadow:0 12px 28px rgba(0,0,0,.28)}
@@ -53,7 +59,7 @@ h2{font-size:27px;margin:8px 0 4px}.sub{color:var(--mut);line-height:1.45}
 .row b{display:block}.row small{color:var(--mut)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:8px 0}.chip{flex:none;border:0;border-radius:999px;padding:9px 13px;background:rgba(255,255,255,.14);color:#fff;font-weight:700}.chip.on{background:#ffb300;color:#111}
 video{width:100%;aspect-ratio:16/9;background:#000;border-radius:18px}
-.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8px);width:min(560px,calc(100% - 18px));display:grid;grid-template-columns:repeat(5,1fr);background:rgba(8,10,20,.92);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:7px;z-index:30;backdrop-filter:blur(14px)}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8px);width:min(560px,calc(100% - 18px));display:grid;grid-template-columns:repeat(6,1fr);background:rgba(8,10,20,.92);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:7px;z-index:30;backdrop-filter:blur(14px)}
 .tabs button{border:0;background:transparent;color:#cbd5f5;font-size:11px;font-weight:700;padding:7px 2px;border-radius:15px}.tabs button span{display:block;font-size:21px}.tabs button.on{background:rgba(255,179,0,.2);color:#ffd54d}
 .bigSpeed{font-size:104px;font-weight:900;line-height:1;text-align:center}.over{color:#ff5147!important}
 .center{text-align:center}.mut{color:var(--mut)}.warn{background:rgba(255,179,0,.14);border:1px solid rgba(255,179,0,.5)}
@@ -80,37 +86,37 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem("vt_"+k))??d}ca
 let S=Object.assign({lang:"tr",theme:"istanbul",night:false,voice:true,intro:true,ev:"",is:"",profiles:[],active:-1,epgUrl:"",pin:"",recent:[],park:null},store.get("settings",{}));
 const save=()=>store.set("settings",S);
 const I18N={
-tr:{radio:"Radyo",radioS:"Bas, çalsın",nav:"Navigasyon",navS:"Yol tarifi",radar:"Radar",radarS:"Kamera uyarısı",speed:"Hızım",speedS:"Kaçla gidiyorum",tv:"TV IPTV",tvS:"M3U • Xtream • Stalker",fav:"Favoriler",favS:"Sevdiğin radyolar",park:"Park Yeri",parkS:"Arabam nerede",fuel:"Benzinlik",fuelS:"Yakıt ve şarj",weather:"Hava",weatherS:"Bugün nasıl?",phone:"Telefon",phoneS:"Hızlı ara",whatsapp:"WhatsApp",whatsappS:"Mesaj gönder",homework:"Ev / İş",homeworkS:"Kayıtlı adresler",themes:"Temalar",themesS:"Görünümü değiştir",settings:"Ayarlar",settingsS:"Uygulamayı düzenle",back:"Geri"},
-nl:{radio:"Radio",radioS:"Internetradio",nav:"Navigatie",navS:"Route",radar:"Vites Radar",radarS:"Camera's",speed:"Mijn snelheid",speedS:"Hoe snel rijd ik",tv:"TV / IPTV",tvS:"Live tv, film, serie",fav:"Favorieten",favS:"Je radio's",park:"Parkeerplaats",parkS:"Waar is mijn auto",fuel:"Tankstation",fuelS:"Brandstof / laden",weather:"Weer",weatherS:"Weer vandaag",phone:"Telefoon",phoneS:"Bel scherm",homework:"Thuis / Werk",homeworkS:"Favoriete adressen",themes:"Thema's",themesS:"Istanbul, Nederland, kleuren",settings:"Instellingen",settingsS:"Taal, uiterlijk, waarschuwingen",back:"Terug"},
-en:{radio:"Radio",radioS:"Internet radios",nav:"Navigation",navS:"Directions",radar:"Vites Radar",radarS:"Cameras",speed:"My Speed",speedS:"How fast am I going",tv:"TV / IPTV",tvS:"Live TV, movies, series",fav:"Favorites",favS:"Your radios",park:"Parking",parkS:"Where is my car",fuel:"Fuel",fuelS:"Fuel / charging",weather:"Weather",weatherS:"Today's weather",phone:"Phone",phoneS:"Call screen",homework:"Home / Work",homeworkS:"Favorite addresses",themes:"Themes",themesS:"Istanbul, Netherlands, colors",settings:"Settings",settingsS:"Language, appearance, alerts",back:"Back"},
-de:{radio:"Radio",radioS:"Internetradios",nav:"Navigation",navS:"Route",radar:"Vites Radar",radarS:"Kameras",speed:"Meine Geschwindigkeit",speedS:"Wie schnell fahre ich",tv:"TV / IPTV",tvS:"Live-TV, Filme, Serien",fav:"Favoriten",favS:"Deine Radios",park:"Parkplatz",parkS:"Wo ist mein Auto",fuel:"Tankstelle",fuelS:"Kraftstoff / Laden",weather:"Wetter",weatherS:"Wetter heute",phone:"Telefon",phoneS:"Anrufbildschirm",homework:"Zuhause / Arbeit",homeworkS:"Lieblingsadressen",themes:"Designs",themesS:"Istanbul, Niederlande, Farben",settings:"Einstellungen",settingsS:"Sprache, Aussehen, Warnungen",back:"Zurück"},
-fr:{radio:"Radio",radioS:"Radios Internet",nav:"Navigation",navS:"Itinéraire",radar:"Vites Radar",radarS:"Radars",speed:"Ma vitesse",speedS:"À quelle vitesse",tv:"TV / IPTV",tvS:"TV en direct, films, séries",fav:"Favoris",favS:"Vos radios",park:"Stationnement",parkS:"Où est ma voiture",fuel:"Station-service",fuelS:"Carburant / recharge",weather:"Météo",weatherS:"Météo du jour",phone:"Téléphone",phoneS:"Écran d'appel",homework:"Maison / Travail",homeworkS:"Adresses favorites",themes:"Thèmes",themesS:"Istanbul, Pays-Bas, couleurs",settings:"Réglages",settingsS:"Langue, apparence, alertes",back:"Retour"},
-es:{radio:"Radio",radioS:"Radios de Internet",nav:"Navegación",navS:"Cómo llegar",radar:"Vites Radar",radarS:"Cámaras",speed:"Mi velocidad",speedS:"A cuánto voy",tv:"TV / IPTV",tvS:"TV en vivo, películas, series",fav:"Favoritos",favS:"Tus radios",park:"Aparcamiento",parkS:"Dónde está mi coche",fuel:"Gasolinera",fuelS:"Combustible / carga",weather:"Tiempo",weatherS:"Tiempo de hoy",phone:"Teléfono",phoneS:"Pantalla de llamada",homework:"Casa / Trabajo",homeworkS:"Direcciones favoritas",themes:"Temas",themesS:"Estambul, Países Bajos, colores",settings:"Ajustes",settingsS:"Idioma, apariencia, avisos",back:"Atrás"},
-it:{radio:"Radio",radioS:"Radio Internet",nav:"Navigazione",navS:"Indicazioni",radar:"Vites Radar",radarS:"Autovelox",speed:"La mia velocità",speedS:"Quanto vado",tv:"TV / IPTV",tvS:"TV in diretta, film, serie",fav:"Preferiti",favS:"Le tue radio",park:"Parcheggio",parkS:"Dov'è la mia auto",fuel:"Benzinaio",fuelS:"Carburante / ricarica",weather:"Meteo",weatherS:"Meteo di oggi",phone:"Telefono",phoneS:"Schermata chiamata",homework:"Casa / Lavoro",homeworkS:"Indirizzi preferiti",themes:"Temi",themesS:"Istanbul, Paesi Bassi, colori",settings:"Impostazioni",settingsS:"Lingua, aspetto, avvisi",back:"Indietro"},
-ar:{radio:"الراديو",radioS:"راديو الإنترنت",nav:"الملاحة",navS:"الاتجاهات",radar:"رادار فيتس",radarS:"الكاميرات",speed:"سرعتي",speedS:"كم سرعتي",tv:"تلفزيون / IPTV",tvS:"بث مباشر وأفلام ومسلسلات",fav:"المفضلة",favS:"إذاعاتك",park:"موقف السيارة",parkS:"أين سيارتي",fuel:"محطة وقود",fuelS:"وقود / شحن",weather:"الطقس",weatherS:"طقس اليوم",phone:"الهاتف",phoneS:"شاشة الاتصال",homework:"المنزل / العمل",homeworkS:"العناوين المفضلة",themes:"السمات",themesS:"إسطنبول وهولندا وألوان",settings:"الإعدادات",settingsS:"اللغة والمظهر والتنبيهات",back:"رجوع"}};
+tr:{radio:"Radyo",radioS:"Bas, çalsın",nav:"Navigasyon",navS:"Yol tarifi",radar:"Radar",radarS:"Kamera uyarısı",speed:"Hızım",speedS:"Kaçla gidiyorum",tv:"TV IPTV",tvS:"M3U • Xtream • Stalker",park:"Park Yeri",parkS:"Arabam nerede",fuel:"Benzinlik",fuelS:"Yakıt ve şarj",weather:"Hava",weatherS:"Bugün nasıl?",phone:"Telefon",phoneS:"Hızlı ara",whatsapp:"WhatsApp",whatsappS:"Mesaj gönder",homework:"Ev / İş",homeworkS:"Kayıtlı adresler",themes:"Temalar",themesS:"Görünümü değiştir",settings:"Ayarlar",settingsS:"Uygulamayı düzenle",back:"Geri"},
+nl:{radio:"Radio",radioS:"Internetradio",nav:"Navigatie",navS:"Route",radar:"Vites Radar",radarS:"Camera's",speed:"Mijn snelheid",speedS:"Hoe snel rijd ik",tv:"TV / IPTV",tvS:"Live tv, film, serie",park:"Parkeerplaats",parkS:"Waar is mijn auto",fuel:"Tankstation",fuelS:"Brandstof / laden",weather:"Weer",weatherS:"Weer vandaag",phone:"Telefoon",phoneS:"Bel scherm",homework:"Thuis / Werk",homeworkS:"Opgeslagen adressen",themes:"Thema's",themesS:"Istanbul, Nederland, kleuren",settings:"Instellingen",settingsS:"Taal, uiterlijk, waarschuwingen",back:"Terug"},
+en:{radio:"Radio",radioS:"Internet radios",nav:"Navigation",navS:"Directions",radar:"Vites Radar",radarS:"Cameras",speed:"My Speed",speedS:"How fast am I going",tv:"TV / IPTV",tvS:"Live TV, movies, series",park:"Parking",parkS:"Where is my car",fuel:"Fuel",fuelS:"Fuel / charging",weather:"Weather",weatherS:"Today's weather",phone:"Phone",phoneS:"Call screen",homework:"Home / Work",homeworkS:"Saved addresses",themes:"Themes",themesS:"Istanbul, Netherlands, colors",settings:"Settings",settingsS:"Language, appearance, alerts",back:"Back"},
+de:{radio:"Radio",radioS:"Internetradios",nav:"Navigation",navS:"Route",radar:"Vites Radar",radarS:"Kameras",speed:"Meine Geschwindigkeit",speedS:"Wie schnell fahre ich",tv:"TV / IPTV",tvS:"Live-TV, Filme, Serien",park:"Parkplatz",parkS:"Wo ist mein Auto",fuel:"Tankstelle",fuelS:"Kraftstoff / Laden",weather:"Wetter",weatherS:"Wetter heute",phone:"Telefon",phoneS:"Anrufbildschirm",homework:"Zuhause / Arbeit",homeworkS:"Gespeicherte Adressen",themes:"Designs",themesS:"Istanbul, Niederlande, Farben",settings:"Einstellungen",settingsS:"Sprache, Aussehen, Warnungen",back:"Zurück"},
+fr:{radio:"Radio",radioS:"Radios Internet",nav:"Navigation",navS:"Itinéraire",radar:"Vites Radar",radarS:"Radars",speed:"Ma vitesse",speedS:"À quelle vitesse",tv:"TV / IPTV",tvS:"TV en direct, films, séries",park:"Stationnement",parkS:"Où est ma voiture",fuel:"Station-service",fuelS:"Carburant / recharge",weather:"Météo",weatherS:"Météo du jour",phone:"Téléphone",phoneS:"Écran d'appel",homework:"Maison / Travail",homeworkS:"Adresses enregistrées",themes:"Thèmes",themesS:"Istanbul, Pays-Bas, couleurs",settings:"Réglages",settingsS:"Langue, apparence, alertes",back:"Retour"},
+es:{radio:"Radio",radioS:"Radios de Internet",nav:"Navegación",navS:"Cómo llegar",radar:"Vites Radar",radarS:"Cámaras",speed:"Mi velocidad",speedS:"A cuánto voy",tv:"TV / IPTV",tvS:"TV en vivo, películas, series",park:"Aparcamiento",parkS:"Dónde está mi coche",fuel:"Gasolinera",fuelS:"Combustible / carga",weather:"Tiempo",weatherS:"Tiempo de hoy",phone:"Teléfono",phoneS:"Pantalla de llamada",homework:"Casa / Trabajo",homeworkS:"Direcciones guardadas",themes:"Temas",themesS:"Estambul, Países Bajos, colores",settings:"Ajustes",settingsS:"Idioma, apariencia, avisos",back:"Atrás"},
+it:{radio:"Radio",radioS:"Radio Internet",nav:"Navigazione",navS:"Indicazioni",radar:"Vites Radar",radarS:"Autovelox",speed:"La mia velocità",speedS:"Quanto vado",tv:"TV / IPTV",tvS:"TV in diretta, film, serie",park:"Parcheggio",parkS:"Dov'è la mia auto",fuel:"Benzinaio",fuelS:"Carburante / ricarica",weather:"Meteo",weatherS:"Meteo di oggi",phone:"Telefono",phoneS:"Schermata chiamata",homework:"Casa / Lavoro",homeworkS:"Indirizzi salvati",themes:"Temi",themesS:"Istanbul, Paesi Bassi, colori",settings:"Impostazioni",settingsS:"Lingua, aspetto, avvisi",back:"Indietro"},
+ar:{radio:"الراديو",radioS:"راديو الإنترنت",nav:"الملاحة",navS:"الاتجاهات",radar:"رادار فيتس",radarS:"الكاميرات",speed:"سرعتي",speedS:"كم سرعتي",tv:"تلفزيون / IPTV",tvS:"بث مباشر وأفلام ومسلسلات",park:"موقف السيارة",parkS:"أين سيارتي",fuel:"محطة وقود",fuelS:"وقود / شحن",weather:"الطقس",weatherS:"طقس اليوم",phone:"الهاتف",phoneS:"شاشة الاتصال",homework:"المنزل / العمل",homeworkS:"العناوين المحفوظة",themes:"السمات",themesS:"إسطنبول وهولندا وألوان",settings:"الإعدادات",settingsS:"اللغة والمظهر والتنبيهات",back:"رجوع"}};
 const t=k=>(I18N[S.lang]||I18N.tr)[k]||I18N.tr[k]||k;
+let navToken=0,currentScreen="home";
 let pos=null,lastPos=null,speedKmh=0,limit=null,road="",camDist=null,tripDist=0,tripStart=Date.now(),lastOverpass=0,lastCamWarn=0,watchId=null;
 function applyLook(){document.body.dataset.theme=S.theme;document.body.classList.toggle("night",!!S.night);document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==="ar"?"rtl":"ltr"}
 function greeting(){const h=new Date().getHours();return h<6?"İyi geceler":h<12?"Günaydın":h<18?"İyi günler":"İyi akşamlar"}
 const tiles=[
-["radio","📻","#ff5a00","#d6003c"],["nav","🧭","#008cff","#003cc8"],["radar","📡","#9600c8","#c8003c"],["speed","🏎️","#005aa0","#00b4c8"],
-["tv","📺","#8200ff","#4600b4"],["fav","❤️","#ff006e","#dc0028"],["park","🅿️","#006ee6","#00aaa0"],["fuel","⛽","#ff8c00","#f05000"],
-["weather","🌤️","#00aaff","#006edc"],["phone","📞","#00c878","#009650"],["whatsapp","💬","#00d26e","#00a046"],["homework","🏠","#465aa0","#28376e"],
-["themes","🎨","#ff00aa","#8c00ff"],["settings","⚙️","#505f78","#283246"]];
+["radio","radyo","#ff5a00","#d6003c"],["nav","navigasyon","#008cff","#003cc8"],["radar","radar","#9600c8","#c8003c"],["speed","hizim","#005aa0","#00b4c8"],
+["tv","tv","#8200ff","#4600b4"],["park","park","#006ee6","#00aaa0"],["fuel","benzinlik","#ff8c00","#f05000"],
+["weather","hava","#00aaff","#006edc"],["phone","telefon","#00c878","#009650"],["whatsapp","whatsapp","#00d26e","#00a046"],["homework","evis","#465aa0","#28376e"],
+["themes","temalar","#ff00aa","#8c00ff"],["settings","ayarlar","#505f78","#283246"]];
 function home(){
+ navToken++;currentScreen="home";
  applyLook();
- const now=new Date(),date=now.toLocaleDateString(S.lang==="ar"?"ar":S.lang,{weekday:"long",day:"numeric",month:"long"});
  $("#app").innerHTML=`
- <header style="min-height:0;align-items:center"><div style="display:flex;gap:10px;align-items:center;min-width:0">
- <img src="assets/logo.png" alt="" style="width:52px;height:52px;border-radius:14px;object-fit:cover">
- <div><div class="brandName" style="font-size:23px;font-weight:900;font-style:italic;letter-spacing:-.5px">VITES<span style="color:#ff7a00">ENGO</span></div>
- <div style="color:#ffaa50;font-style:italic;font-size:13px">Vitese at ve git!</div></div></div>
- <button id="speedPill" onclick="go('speed')" style="margin-top:0;color:#fff"><span class="sign" id="pillLimit">${limit||"--"}</span><span><b id="pillSpeed">${Math.round(speedKmh)}</b> km/sa<br><small id="pillRoad">${esc(road||"Limit bilinmiyor")}</small></span></button></header>
- <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px"><div><div class="greet" style="font-size:24px">${greeting()}</div><div class="date">${esc(date)}</div><div class="brand">VitesHub — made by C.Er</div></div><div class="clock" id="clock"></div></div>
+ <header style="min-height:0;align-items:center"><img src="assets/header-logo.png" alt="VitesEnGo" style="width:56%;max-width:300px">
+ <button id="speedPill" onclick="go('speed')" style="margin-top:0;color:#fff"><span class="sign" id="pillLimit">${limit||"--"}</span><span><b id="pillSpeed">${Math.round(speedKmh)}</b> km/h<br><small id="pillRoad">${esc(road||"Limit bilinmiyor")}</small></span></button></header>
  <section class="card" id="install"><b>📱 iPhone'a uygulama gibi ekle</b><p class="sub">Safari'de alttaki <b>Paylaş</b> düğmesine bas, sonra <b>Ana Ekrana Ekle</b> seç. VitesEnGo simgesi ana ekranına gelir.</p></section>
- <div class="grid">${tiles.map(([id,ic,c1,c2])=>`<button class="tile" style="--c1:${c1};--c2:${c2}" onclick="go('${id}')"><span class="ic">${ic}</span><h3>${t(id)}</h3><p>${t(id+"S")}</p></button>`).join("")}</div>
- <section class="card warn"><b>iPhone notu:</b> <span class="sub">Ekran kapalıyken ses ve bazı IPTV yayınları Safari sınırları nedeniyle durabilir veya açılmayabilir.</span></section>`;
- tickClock();
+ <div class="grid">${tiles.map(([id,ic])=>`<button class="tile" onclick="go('${id}')"><img class="ic" src="assets/icons/${ic}.png" alt=""><h3>${t(id)}</h3><p>${t(id+"S")}</p></button>`).join("")}</div>
+ <section class="card warn"><b>iPhone notu:</b> <span class="sub">Ekran kapalıyken ses ve bazı IPTV yayınları Safari sınırları nedeniyle durabilir veya açılmayabilir.</span></section>
+ <div class="radiobar"><img src="assets/icons/kule.png" alt=""><div class="rt"><b>Vites Radyo</b><small>Bas, çalsın</small></div>
+ <button onclick="go('radio')" aria-label="Önceki">⏮</button><button class="play" onclick="go('radio')" aria-label="Oynat">▶</button>
+ <button onclick="go('radio')" aria-label="Sonraki">⏭</button><button onclick="go('settings')" aria-label="Ses">🔊</button>
+ <button class="rbtn" onclick="go('radio')">📻 Radyo</button></div>`;
  const standalone=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;
  if(!standalone&&/iPhone|iPad/.test(navigator.userAgent))$("#install").style.display="block";
  startGeo();
@@ -198,7 +204,7 @@ function navLinks(dest=""){
  <a class="btn block sec" href="https://waze.com/ul?q=${q}&navigate=yes">🚙 Waze</a>`;
 }
 function simpleScreens(id){
- if(id==="radio"||id==="fav"){$("#app").innerHTML=head(t(id),t(id+"S"))+`<section class="card"><p class="sub">Vites Radyo yeni sekmede açılır. İstasyona bas, çalsın.</p><a class="btn block" href="https://vrijdagfm.github.io/vites-radyo/" target="_blank" rel="noopener">📻 Vites Radyo'yu Aç</a><p class="sub">iPhone'da ekran kapanınca radyo sesi Safari tarafından durdurulabilir.</p></section>`;return true}
+ if(id==="radio"){$("#app").innerHTML=head(t(id),t(id+"S"))+`<section class="card"><p class="sub">Vites Radyo yeni sekmede açılır. İstasyona bas, çalsın.</p><a class="btn block" href="https://vrijdagfm.github.io/vites-radyo/" target="_blank" rel="noopener">📻 Vites Radyo'yu Aç</a><p class="sub">iPhone'da ekran kapanınca radyo sesi Safari tarafından durdurulabilir.</p></section>`;return true}
  if(id==="whatsapp"){$("#app").innerHTML=head(t("whatsapp"),"Mesaj göndermek için WhatsApp açılır")+`<section class="card"><a class="btn block" href="https://wa.me/">💬 WhatsApp'ı Aç</a></section>`;return true}
  if(id==="phone"){$("#app").innerHTML=head(t("phone"),"Hızlı arama ve mesaj kısayolları")+`<section class="card"><a class="btn block" href="tel:">📞 Telefonu Aç</a><a class="btn block sec" href="https://wa.me/">💬 WhatsApp</a><a class="btn block sec" href="https://open.spotify.com/">🎵 Spotify</a><a class="btn block sec" href="https://www.youtube.com/">▶️ YouTube</a></section>`;return true}
  if(id==="homework"){$("#app").innerHTML=head(t("homework"))+`<section class="card"><label>🏠 Ev adresi</label><input id="ev" value="${esc(S.ev)}"><label>💼 İş adresi</label><input id="is" value="${esc(S.is)}"><button class="btn block" onclick="S.ev=$('#ev').value;S.is=$('#is').value;save();simpleScreens('homework')">Kaydet</button>
@@ -210,23 +216,25 @@ function simpleScreens(id){
  ${S.park?`<button class="btn block" onclick="goNavQuery(S.park.lat+','+S.park.lon)">🧭 Arabaya git (uygulama içi navigasyon)</button><details><summary class="sub">Dış uygulamada aç</summary>${navLinks(S.park.lat+","+S.park.lon)}</details>`+`<button class="btn block sec" onclick="S.park=null;save();simpleScreens('park')">Kaydı Sil</button>`:""}</section>`;startGeo();return true}
  return false;
 }
-function savePark(){navigator.geolocation.getCurrentPosition(p=>{S.park={lat:p.coords.latitude,lon:p.coords.longitude,time:Date.now()};save();simpleScreens("park")},()=>alert("Konum alınamadı. Safari konum iznini aç."),{enableHighAccuracy:true})}
+function savePark(){const myToken=navToken;navigator.geolocation.getCurrentPosition(p=>{if(myToken!==navToken)return;S.park={lat:p.coords.latitude,lon:p.coords.longitude,time:Date.now()};save();simpleScreens("park")},()=>alert("Konum alınamadı. Safari konum iznini aç."),{enableHighAccuracy:true})}
 async function weatherScreen(){
+ const myToken=navToken;
  $("#app").innerHTML=head(t("weather"),"Bulunduğun yerin havasını gösterir")+`<section class="card center"><div style="font-size:64px">🌤️</div><p id="wInfo">Konum ve hava durumu alınıyor…</p></section>`;
- const load=async(lat,lon,label)=>{try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto`);const j=await r.json();
-  $("#wInfo").innerHTML=`<b style="font-size:44px">${Math.round(j.current.temperature_2m)}°C</b><br>${label}<br>Hissedilen ${Math.round(j.current.apparent_temperature)}°C • Rüzgar ${Math.round(j.current.wind_speed_10m)} km/sa<br>Bugün ${Math.round(j.daily.temperature_2m_min[0])}° / ${Math.round(j.daily.temperature_2m_max[0])}°`;
- }catch(e){$("#wInfo").textContent="Hava durumu alınamadı."}};
+ const load=async(lat,lon,label)=>{if(myToken!==navToken)return;try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto`);const j=await r.json();
+  if(myToken!==navToken||!$("#wInfo"))return;$("#wInfo").innerHTML=`<b style="font-size:44px">${Math.round(j.current.temperature_2m)}°C</b><br>${label}<br>Hissedilen ${Math.round(j.current.apparent_temperature)}°C • Rüzgar ${Math.round(j.current.wind_speed_10m)} km/sa<br>Bugün ${Math.round(j.daily.temperature_2m_min[0])}° / ${Math.round(j.daily.temperature_2m_max[0])}°`;
+ }catch(e){if(myToken===navToken&&$("#wInfo"))$("#wInfo").textContent="Hava durumu alınamadı."}};
  if(pos)load(pos.lat,pos.lon,"Bulunduğun yer");
  else navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lon:p.coords.longitude};load(pos.lat,pos.lon,"Bulunduğun yer")},()=>load(52.37,4.90,"Amsterdam (konum yok)"));
 }
 async function fuelScreen(){
+ const myToken=navToken;
  $("#app").innerHTML=head(t("fuel"),"Yakındaki benzinlik ve şarj yerlerini listeler")+`<section class="card"><p id="fuelInfo">Konum alınıyor…</p><div class="list" id="fuelList"></div></section>`;
- const run=async()=>{try{const q=`[out:json][timeout:15];(node(around:6000,${pos.lat},${pos.lon})[amenity~"fuel|charging_station"];way(around:6000,${pos.lat},${pos.lon})[amenity~"fuel|charging_station"];);out center tags;`;
+ const run=async()=>{if(myToken!==navToken)return;try{const q=`[out:json][timeout:15];(node(around:6000,${pos.lat},${pos.lon})[amenity~"fuel|charging_station"];way(around:6000,${pos.lat},${pos.lon})[amenity~"fuel|charging_station"];);out center tags;`;
   const j=await overpass(q);const items=(j.elements||[]).map(e=>{const la=e.lat||e.center?.lat,lo=e.lon||e.center?.lon;return{name:e.tags?.name||(e.tags?.amenity==="charging_station"?"Şarj İstasyonu":"Benzinlik"),icon:e.tags?.amenity==="charging_station"?"🔌":"⛽",la,lo,d:dist(pos.lat,pos.lon,la,lo)}}).sort((a,b)=>a.d-b.d).slice(0,20);
-  $("#fuelInfo").textContent=items.length?items.length+" yer bulundu. Basınca yol tarifi açılır.":"Yakında kayıtlı yer bulunamadı.";
+  if(myToken!==navToken||!$("#fuelInfo"))return;$("#fuelInfo").textContent=items.length?items.length+" yer bulundu. Basınca yol tarifi açılır.":"Yakında kayıtlı yer bulunamadı.";
   $("#fuelList").innerHTML=items.map(x=>`<a class="row" href="https://maps.apple.com/?daddr=${x.la},${x.lo}"><span style="font-size:30px">${x.icon}</span><span><b>${esc(x.name)}</b><small>${fmtDist(x.d)}</small></span></a>`).join("");
- }catch(e){$("#fuelInfo").textContent="Liste alınamadı, interneti kontrol et."}};
- if(pos)run();else navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lon:p.coords.longitude};run()},()=>{$("#fuelInfo").textContent="Konum izni gerekli."});
+ }catch(e){if(myToken===navToken&&$("#fuelInfo"))$("#fuelInfo").textContent="Liste alınamadı, interneti kontrol et."}};
+ if(pos)run();else navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lon:p.coords.longitude};run()},()=>{if(myToken===navToken&&$("#fuelInfo"))$("#fuelInfo").textContent="Konum izni gerekli."});
 }
 const THEMES=[["istanbul","🌉 İstanbul"],["hollanda","🌷 Hollanda"],["kapadokya","🎈 Kapadokya"],["sari-lacivert","🟡🔵 Sarı-Lacivert"],["sari-kirmizi","🟡🔴 Sarı-Kırmızı"],["siyah-beyaz","⚫⚪ Siyah-Beyaz"],["bordo-mavi","🟣🔵 Bordo-Mavi"],["turuncu","🟠 Turuncu"],["gece","🌙 Gece Mavisi"]];
 function themesScreen(){
@@ -250,19 +258,19 @@ function settingsScreen(open=""){
  ${cat("ses","🔊","Ses ve video","Radyo ve IPTV notları",`<p class="sub">Ekran kapalıyken ses ve bazı IPTV yayınları iPhone/Safari tarafından durdurulabilir. Bu Apple sınırıdır.</p><button class="btn block sec" onclick="go('radio')">📻 Radyo</button><button class="btn block sec" onclick="go('tv')">📺 TV / IPTV</button>`)}
  ${cat("ana","🏠","Ana ekran","Kısayollar ve adresler",`<button class="btn block sec" onclick="go('homework')">🏠 Ev / İş Adresleri</button><button class="btn block sec" onclick="go('themes')">🎨 Temalar</button>`)}
  ${cat("sistem","🧩","Sistem","Güncelleme ve hakkında",`
-   <p><b>Sürüm:</b> iPhone Web v1.2</p>
-   <p class="sub"><b>Yenilikler v1.2:</b> Kutucuklar her sırada 4 renkli simge oldu, altında kısa açıklamalar var. Navigasyon artık uygulama içinde: harita, hedef arama, rota ve adım adım tarif. Kameralar ve trajectcontrole haritada görünür; traject içinde ortalama hızın hesaplanır. Açıklamalar ayarlarda ve bölümlerde de var.</p>
+   <p><b>Sürüm:</b> iPhone Web v1.3</p>
+   <p class="sub"><b>Yenilikler v1.3:</b> Bölüm açma hatası düzeltildi: kutucuğa basınca artık hep o bölüm açılır, önceki bölüm gelmez. Ana ekran 3B simgelerle yenilendi. IPTV bölümüne Ücretsiz Kanallar eklendi (Türkiye + Hollanda resmi yayınlar). Favoriler kutucuğu kaldırıldı. Açılış videosunda “Made by Cuma Er” imzası var.</p>
    <button class="btn block sec" onclick="location.reload(true)">🔄 Güncellemeyi Kontrol Et</button>`)}
  ${cat("onar","🛠️","Onarma ekranı","Bir şey çalışmıyorsa",`
    <p class="sub">Konum için Safari ayarlarından konum iznini aç. IPTV açılmıyorsa yayın adresi veya CORS engeli olabilir.</p>
    <button class="btn block sec" onclick="if(confirm('Ayarlar sıfırlansın mı? IPTV profilleri de silinir.')){localStorage.clear();location.reload()}">Ayarları Sıfırla</button>`)}
- <section class="card center"><img src="assets/logo.png" style="width:92px;border-radius:24%"><h3>VitesEnGo</h3><p class="mut">Vitese at ve git!<br>iPhone Web v1.2<br>VitesHub — made by C.Er</p></section>`;
+ <section class="card center"><img src="assets/logo.png" style="width:92px;border-radius:24%"><h3>VitesEnGo</h3><p class="mut">Vitese at ve git!<br>iPhone Web v1.3<br>VitesHub — made by C.Er</p></section>`;
 }
 let iptvTab="home",iptvItems=[],iptvCats=[],iptvCat="Tümü",epg={},iptvKind="live";
 function activeProfile(){return S.profiles[S.active]||null}
 function iptvShell(body){
  const p=activeProfile(),initial=(p?.name||"V").trim().charAt(0).toUpperCase()||"V";
- const tabs=[["home","🏠","Ana Sayfa"],["live","📺","Canlı TV"],["movies","🎬","Filmler"],["series","🍿","Diziler"],["settings","⚙️","Ayarlar"]];
+ const tabs=[["home","🏠","Ana Sayfa"],["live","📺","Canlı TV"],["free","🆓","Ücretsiz"],["movies","🎬","Filmler"],["series","🍿","Diziler"],["settings","ayarlar","Ayarlar"]];
  $("#app").innerHTML=`<div class="topbar"><button class="back" onclick="home()">‹</button>
  <div style="width:46px;height:46px;border-radius:50%;background:#8e6bff;display:grid;place-items:center;font-size:22px;font-weight:900">${esc(initial)}</div>
  <div><h2 style="margin:0">TV / IPTV</h2><div class="sub">${p?esc(p.name)+" • "+esc(p.type.toUpperCase()):"Kaynak seçilmedi"}</div></div>
@@ -272,6 +280,7 @@ function iptvShell(body){
 }
 function iptvScreen(){
  if(iptvTab==="settings")return iptvSettings();
+ if(iptvTab==="free")return freeScreen();
  if(iptvTab==="home"){
   const recent=S.recent||[];
   return iptvShell(`<section class="card"><video id="iptvVideo" controls playsinline webkit-playsinline></video>
@@ -284,6 +293,20 @@ function iptvScreen(){
  <input id="iptvSearch" placeholder="🔍 Ara" oninput="renderIptvList()">
  <div class="chips" id="iptvCats"></div><div id="iptvStatus" class="sub">Yükleniyor…</div><div class="list" id="iptvList"></div></section>`);
  loadIptv();
+}
+
+const FREE_CHANNELS=[{"name": "TRT 1", "genre": "Genel", "country": "TR", "url": "https://tv-trt1.medya.trt.com.tr/master.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "TRT Haber", "genre": "Haber", "country": "TR", "url": "https://tv-trthaber.medya.trt.com.tr/master.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "TRT Çocuk", "genre": "Çocuk", "country": "TR", "url": "https://tv-trtcocuk.medya.trt.com.tr/master.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "TRT Müzik", "genre": "Müzik", "country": "TR", "url": "https://tv-trtmuzik.medya.trt.com.tr/master.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "TRT Türk", "genre": "Genel", "country": "TR", "url": "https://tv-trtturk.medya.trt.com.tr/master.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "TRT Avaz", "genre": "Genel", "country": "TR", "url": "https://tv-trtavaz.medya.trt.com.tr/master.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "TRT Kürdi", "genre": "Genel", "country": "TR", "url": "https://tv-trtkurdi.medya.trt.com.tr/master.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "TRT Arabi", "genre": "Genel", "country": "TR", "url": "https://tv-trtarabi.medya.trt.com.tr/master.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "TRT World", "genre": "Haber", "country": "TR", "url": "https://tv-trtworld.medya.trt.com.tr/master.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "Kanal D", "genre": "Genel", "country": "TR", "url": "https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3", "kind": "live", "cat": "Ücretsiz"}, {"name": "Show TV", "genre": "Genel", "country": "TR", "url": "https://ciner.daioncdn.net/showtv/showtv.m3u8?ce=3&app=4bc856ef-4c68-4a94-bc87-37dfaaa66558", "kind": "live", "cat": "Ücretsiz"}, {"name": "Show Türk", "genre": "Genel", "country": "TR", "url": "https://ciner.daioncdn.net/showturk/showturk.m3u8?app=web", "kind": "live", "cat": "Ücretsiz"}, {"name": "teve2", "genre": "Genel", "country": "TR", "url": "https://demiroren.daioncdn.net/teve2/teve2.m3u8?ce=3&app=6aab838a-437e-4a1b-bbd0-e30f79cdbbbd", "kind": "live", "cat": "Ücretsiz"}, {"name": "360", "genre": "Genel", "country": "TR", "url": "https://360tv-live.lg.mncdn.com/tv360_turkmedya/live.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "Kanal 7 Avrupa", "genre": "Genel", "country": "TR", "url": "https://livetv.radyotvonline.net/kanal7live/kanal7avr/playlist.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "Habertürk", "genre": "Haber", "country": "TR", "url": "https://ciner.daioncdn.net/haberturktv/haberturktv.m3u8?app=c98ab0b0-50cc-495b-bb37-778e91f5ff5b&ce=3", "kind": "live", "cat": "Ücretsiz"}, {"name": "TGRT Haber", "genre": "Haber", "country": "TR", "url": "https://canli.tgrthaber.com/tgrt.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "24 TV", "genre": "Haber", "country": "TR", "url": "https://kanal24-live.lg.mncdn.com/kanal24_turkmedya/live.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "HT Spor", "genre": "Spor", "country": "TR", "url": "https://ciner.daioncdn.net/ht-spor/ht-spor.m3u8?app=web", "kind": "live", "cat": "Ücretsiz"}, {"name": "Omroep Brabant", "genre": "Bölgesel", "country": "NL", "url": "https://d3slqp9xhts6qb.cloudfront.net/live/omroepbrabant/tv/index.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "RTV Rijnmond", "genre": "Bölgesel", "country": "NL", "url": "https://dcur8bjarl5c2.cloudfront.net/live/rijnmond/tv/index.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "Omroep Gelderland", "genre": "Bölgesel", "country": "NL", "url": "https://d2od87akyl46nm.cloudfront.net/live/omroepgelderland/tvgelderland-hls/index.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "RTV Utrecht", "genre": "Bölgesel", "country": "NL", "url": "https://d18rwjdhpr8dcw.cloudfront.net/live/rtvutrecht/rtvutrecht/index.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "Omroep West", "genre": "Bölgesel", "country": "NL", "url": "https://d1axml5ozykh3g.cloudfront.net/live/omroepwest/tv/index.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "NH Nieuws", "genre": "Bölgesel", "country": "NL", "url": "https://takeoff.jetstre.am/?account=nhnieuws&file=live&output=playlist.m3u8&protocol=https&service=wowza&type=live", "kind": "live", "cat": "Ücretsiz"}, {"name": "AT5", "genre": "Bölgesel", "country": "NL", "url": "https://takeoff.jetstre.am/?account=atvijf&file=live&output=playlist.m3u8&protocol=https&service=wowza&type=live", "kind": "live", "cat": "Ücretsiz"}, {"name": "RTV Oost", "genre": "Bölgesel", "country": "NL", "url": "https://d34cg2bnc08ruf.cloudfront.net/live/rtvoost/tv/index.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "Omrop Fryslân", "genre": "Bölgesel", "country": "NL", "url": "https://s-d15f8b0b.b.cdn.bluebillywig.com/live/omropfryslan/f8f68bd5/index.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "L1", "genre": "Bölgesel", "country": "NL", "url": "https://d34pj260kw1xmk.cloudfront.net/live/l1/tv/index.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "Omroep Zeeland", "genre": "Bölgesel", "country": "NL", "url": "https://d3isaxd2t6q8zm.cloudfront.net/live/omroepzeeland/tv/index.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "Omroep Flevoland", "genre": "Bölgesel", "country": "NL", "url": "https://d5ms27yy6exnf.cloudfront.net/live/omroepflevoland/tv/index.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "BNR Nieuwsradio", "genre": "Haber", "country": "NL", "url": "https://bnr-cache-cdp.triple-it.nl/studio/index.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "Qmusic", "genre": "Müzik", "country": "NL", "url": "https://stream.qmusic.nl/qmusic/videohls.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "Radio 538", "genre": "Müzik", "country": "NL", "url": "https://radio538.prd1.talpatvcdn.nl/22e9bbf9616547d7bc162c993009c533/index.m3u8", "kind": "live", "cat": "Ücretsiz"}, {"name": "SBS6 Classics", "genre": "Genel", "country": "NL", "url": "https://sbs6classic.prd1.talpatvcdn.nl/v1/master/8ada1ed2ae3b9c3db6fc5e604cfa78fc7d2d745e/sbs6classic_ssai/fea54560ba684701a2143f33a9cf4489/index.m3u8", "kind": "live", "cat": "Ücretsiz"}];
+let freeCountry="TR",freeGenre="";
+function freeScreen(){
+ const genres=["","Genel","Haber","Spor","Çocuk","Müzik","Bölgesel"];
+ const items=FREE_CHANNELS.filter(x=>x.country===freeCountry&&(!freeGenre||x.genre===freeGenre));
+ iptvItems=items;
+ iptvShell(`<section class="card"><video id="iptvVideo" controls playsinline webkit-playsinline></video>
+ <p class="sub" id="nowPlaying">🆓 Ücretsiz Kanallar — resmi ücretsiz yayınlar; bazı kanallar ülke dışında açılmayabilir. Kendi IPTV kaynağınla karışmaz.</p>
+ <div class="chips">${[["TR","🇹🇷 Türkiye"],["NL","🇳🇱 Hollanda"]].map(([c,n])=>`<button class="chip ${freeCountry===c?"on":""}" onclick="freeCountry='${c}';freeScreen()">${n}</button>`).join("")}</div>
+ <div class="chips">${genres.map(g=>`<button class="chip ${freeGenre===g?"on":""}" onclick="freeGenre='${g}';freeScreen()">${g||"Tümü"}</button>`).join("")}</div>
+ <div class="sub">${items.length} kanal • resmi yayıncı akışı</div>
+ <div class="list">${items.length?items.map((x,i)=>`<button class="row" onclick="playIptv(iptvItems[${i}])"><span style="font-size:32px">📺</span><span style="flex:1"><b>${esc(x.name)}</b><small>${esc(x.genre)} • Resmi ücretsiz yayın</small></span><span>›</span></button>`).join(""):'<p class="sub">Bu filtrede kanal yok.</p>'}</div></section>`);
 }
 function itemRow(r,i,recent=false){
  const prog=epgNow(r);
@@ -395,9 +418,10 @@ function iptvSettings(){
  <h3>Oynatıcı Ayarları</h3><p class="sub">HLS yayınları Safari'nin kendi oynatıcısıyla açılır.</p></section>
  <section class="card"><h3>Ebeveyn Kilidi</h3><label>PIN (boş bırakırsan kapalı)</label><input id="pin" inputmode="numeric" value="${esc(S.pin)}"><button class="btn block" onclick="S.pin=$('#pin').value.trim();save();alert('PIN kaydedildi')">PIN Kaydet</button>
  <button class="btn block sec" onclick="S.recent=[];save();alert('Geçmiş temizlendi')">Geçmişi Temizle</button></section>
- <section class="card center"><h3>Hakkında</h3><p class="mut">VitesEnGo iPhone Web v1.2<br>Vitese at ve git!<br>VitesHub — made by C.Er</p></section>`);
+ <section class="card center"><h3>Hakkında</h3><p class="mut">VitesEnGo iPhone Web v1.3<br>Vitese at ve git!<br>VitesHub — made by C.Er</p></section>`);
 }
 function go(id){
+ navToken++;currentScreen=id;
  window.scrollTo(0,0);
  if(id==="nav")return navScreen();
  if(id==="speed")return speedScreen(false);
