@@ -91,7 +91,7 @@ video{width:100%;aspect-ratio:16/9;background:#000;border-radius:18px}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem("vt_"+k))??d}catch(e){return d}},set(k,v){localStorage.setItem("vt_"+k,JSON.stringify(v))}};
-let S=Object.assign({lang:"tr",theme:"istanbul",night:false,voice:true,greet:true,greetWeather:true,assistant:true,ttsStyle:"neseli",aiKey:"",aiModel:"gemini-2.5-flash",greetName:"Vites",intro:true,ev:"",is:"",profiles:[],active:-1,shortcuts:[],epgUrl:"",pin:"",recent:[],park:null},store.get("settings",{}));
+let S=Object.assign({lang:"tr",theme:"istanbul",night:false,voice:true,greet:true,greetWeather:true,assistant:true,ttsStyle:"neseli",aiKey:"",aiModel:"gemini-2.5-flash",greetName:"",intro:true,ev:"",is:"",profiles:[],active:-1,shortcuts:[],epgUrl:"",pin:"",recent:[],park:null},store.get("settings",{}));
 const save=()=>store.set("settings",S);
 const I18N={
 tr:{radio:"Radyo",radioS:"Bas, çalsın",nav:"Navigasyon",navS:"Yol tarifi",radar:"Radar",radarS:"Kamera uyarısı",speed:"Hızım",speedS:"Kaçla gidiyorum",tv:"TV IPTV",tvS:"M3U • Xtream • Stalker",park:"Park Yeri",parkS:"Arabam nerede",fuel:"Benzinlik",fuelS:"Yakıt ve şarj",weather:"Hava",weatherS:"Bugün nasıl?",phone:"Telefon",phoneS:"Hızlı ara",whatsapp:"WhatsApp",whatsappS:"Mesaj gönder",homework:"Ev / İş",homeworkS:"Kayıtlı adresler",themes:"Temalar",themesS:"Görünümü değiştir",settings:"Ayarlar",settingsS:"Uygulamayı düzenle",cast:"Ekran Yansıtma",castS:"Televizyona yansıt",assistant:"Asistan",assistantS:"Sesli komut ver",offline:"Harita",offlineS:"İnternetsiz harita",apps:"Uygulama Ekle",appsS:"Kısayol ekle",hospital:"Hastane",hospitalS:"Yakındakiler",hotel:"Otel",hotelS:"Yakındakiler",pharmacy:"Eczane",pharmacyS:"Yakındakiler",rest:"Mola Yeri",restS:"Dinlenme tesisi",back:"Geri"},
@@ -120,7 +120,7 @@ function home(){
  <header style="min-height:0;align-items:center"><img src="assets/header-logo.png" alt="VitesEnGo" style="width:56%;max-width:300px;background:rgba(4,18,54,.55);border-radius:18px;padding:6px 8px">
  <button id="speedPill" onclick="go('speed')" style="margin-top:0;color:#fff"><span class="sign" id="pillLimit">${limit||"--"}</span><span><b id="pillSpeed">${Math.round(speedKmh)}</b> km/h<br><small id="pillRoad">${esc(road||"Limit bilinmiyor")}</small></span></button></header>
  <header style="min-height:0;margin-top:10px;align-items:center"><div>
-  <div class="greet">${greeting()}${String(S.greetName??"Vites").trim()?", "+esc(String(S.greetName).trim()):""}</div>
+  <div class="greet">${greeting()}${String(S.greetName??"").trim()?", "+esc(String(S.greetName).trim()):""}</div>
   <div class="date">${new Date().toLocaleDateString("tr-TR",{day:"numeric",month:"long",weekday:"long"})}</div>
   <div class="headWeather" id="headWeather">${lastWeather||"Hava: —"}</div></div>
   <div class="clock" id="clock">${new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</div></header>
@@ -302,7 +302,7 @@ function weatherSentence(){
   :cond.includes("gök")?"dikkatli sür":"sakin bir gün";
  return ` Dışarıda hava ${numberWordsTr(temp)} derece${cond?", "+cond:""}, ${comment}.`}
 function greetingText(){
- const name=String(S.greetName??"Vites").trim();
+ const name=String(S.greetName??"").trim();
  return `Hoş geldin${name?" "+name:""}. Keyifli sürüşler dilerim.`
   +((S.greetWeather!==false&&lastWeather)?weatherSentence():"")}
 let greeted=false;
@@ -558,22 +558,23 @@ function settingsScreen(open=""){
    <button class="btn block sec" onclick="S.aiKey='';save();settingsScreen('asistan')">🗑️ Anahtarı sil</button></div>
    <div class="subcard"><h3>Karşılama ve Kişiselleştirme</h3>
    <p class="sub">Adın ve açılışta karşılama mesajı.</p>
-   <label>Adın — asistan sana bu isimle seslenir</label>
-   <div class="inrow"><input id="greetName" value="${esc(S.greetName??"Vites")}" placeholder="örn. Cuma Başkanım"><button class="checkbtn" onclick="saveGreetName()" aria-label="Kaydet">✓</button></div>
+   <label>Adın — asistan sana bu isimle seslenir. Adını yaz, karşılamada söylesin.</label>
+   <div class="inrow"><input id="greetName" value="${esc(S.greetName??"")}" placeholder="Adını yaz"><button class="checkbtn" onclick="saveGreetName()" aria-label="Kaydet">✓</button></div>
    ${sw("greet","Karşılama sesi","Açılışta \"Hoş geldin, keyifli sürüşler dilerim\" der")}
    ${sw("greetWeather","Karşılamada hava durumu","Yaklaşık konum Open-Meteo servisine gönderilir; yağmur, kar, buzlanma gibi uyarılar söylenir")}
    <button class="btn block sec" onclick="fetchHeaderWeather();speakTR(greetingText())">🔊 Karşılamayı dinle</button></div>`)}
  ${cat("ses","🔊","Ses ve video","Radyo ve IPTV notları",`<p class="sub">Ekran kapalıyken ses ve bazı IPTV yayınları iPhone/Safari tarafından durdurulabilir. Bu Apple sınırıdır.</p><button class="btn block sec" onclick="go('radio')">📻 Radyo</button><button class="btn block sec" onclick="go('tv')">📺 TV / IPTV</button>`)}
  ${cat("ana","🏠","Ana ekran","Kısayollar ve adresler",`<button class="btn block sec" onclick="go('homework')">🏠 Ev / İş Adresleri</button><button class="btn block sec" onclick="go('themes')">🎨 Temalar</button><button class="btn block sec" onclick="appsScreen()">➕ Uygulama Ekle — kısayol ekle</button><button class="btn block sec" onclick="fuelCalcScreen()">⛽ Yakıt Hesabı — L/100 km hesapla</button>`)}
  ${cat("sistem","🧩","Sistem","Güncelleme ve hakkında",`
-   <p><b>Sürüm:</b> iPhone Web v1.7</p>
+   <p><b>Sürüm:</b> iPhone Web v1.8</p>
+   <p class="sub"><b>Yenilikler v1.8:</b> Karşılama adı herkesin kendi adını yazacağı şekilde düzenlendi; isim yazılmazsa karşılama isimsiz söylenir.</p>
    <p class="sub"><b>Yenilikler v1.6:</b> Hastane, Otel, Eczane ve Mola listeleri düzeltildi. Uygulama Ekle ile kısayol kutucuğu eklenir. Yakıt Hesabı Ayarlar içinde. Yeni logo: VITES siyah, EN beyaz, GO turuncu.</p>
    <p class="sub">Güncelleme buradan yapılır: yeni sürüm yayınlanınca bu düğmeye bas, sayfa yenilenir.</p>
    <button class="btn block sec" onclick="location.reload(true)">🔄 Güncellemeyi Kontrol Et</button>`)}
  ${cat("onar","🛠️","Onarma ekranı","Bir şey çalışmıyorsa",`
    <p class="sub">Konum için Safari ayarlarından konum iznini aç. IPTV açılmıyorsa yayın adresi veya CORS engeli olabilir.</p>
    <button class="btn block sec" onclick="if(confirm('Ayarlar sıfırlansın mı? IPTV profilleri de silinir.')){localStorage.clear();location.reload()}">Ayarları Sıfırla</button>`)}
- <section class="card center"><img src="assets/logo.png" style="width:92px;border-radius:24%"><h3>VitesEnGo</h3><p class="mut">Vitese at ve git!<br>iPhone Web v1.7<br>VitesHub — made by C.Er</p></section>`;
+ <section class="card center"><img src="assets/logo.png" style="width:92px;border-radius:24%"><h3>VitesEnGo</h3><p class="mut">Vitese at ve git!<br>iPhone Web v1.8<br>VitesHub — made by C.Er</p></section>`;
 }
 let iptvTab="home",iptvItems=[],iptvCats=[],iptvCat="Tümü",epg={},iptvKind="live";
 function activeProfile(){return S.profiles[S.active]||null}
@@ -727,7 +728,7 @@ function iptvSettings(){
  <h3>Oynatıcı Ayarları</h3><p class="sub">HLS yayınları Safari'nin kendi oynatıcısıyla açılır.</p></section>
  <section class="card"><h3>Ebeveyn Kilidi</h3><label>PIN (boş bırakırsan kapalı)</label><input id="pin" inputmode="numeric" value="${esc(S.pin)}"><button class="btn block" onclick="S.pin=$('#pin').value.trim();save();alert('PIN kaydedildi')">PIN Kaydet</button>
  <button class="btn block sec" onclick="S.recent=[];save();alert('Geçmiş temizlendi')">Geçmişi Temizle</button></section>
- <section class="card center"><h3>Hakkında</h3><p class="mut">VitesEnGo iPhone Web v1.7<br>Vitese at ve git!<br>VitesHub — made by C.Er</p></section>`);
+ <section class="card center"><h3>Hakkında</h3><p class="mut">VitesEnGo iPhone Web v1.8<br>Vitese at ve git!<br>VitesHub — made by C.Er</p></section>`);
 }
 function go(id){
  navToken++;currentScreen=id;
