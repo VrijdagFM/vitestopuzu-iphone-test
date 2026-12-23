@@ -24,6 +24,8 @@ body[data-theme="sari-kirmizi"]{background:linear-gradient(150deg,#8f0f1d,#ffb30
 body[data-theme="siyah-beyaz"]{background:linear-gradient(150deg,#050505,#5a5a5a 150%) fixed}
 body[data-theme="bordo-mavi"]{background:linear-gradient(150deg,#5e0a24,#124a8a 150%) fixed}
 body[data-theme="turuncu"]{background:linear-gradient(150deg,#3a1600,#ff7a00 150%) fixed}
+body[data-theme="kirmizi-beyaz"]{background:linear-gradient(150deg,#6e0a14,#3c3c42 150%) fixed}
+body[data-theme="gece"]{background:linear-gradient(160deg,#050b24,#0a1436 55%,#160a30) fixed}
 body.night{filter:brightness(.72) saturate(.85)}
 #app{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) var(--pad) calc(env(safe-area-inset-bottom) + 86px)}
 header{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;min-height:92px}
@@ -41,11 +43,11 @@ header{display:flex;gap:12px;align-items:flex-start;justify-content:space-betwee
 .tile:active{transform:scale(.98)}
 .tile .ic{width:100%;aspect-ratio:1;border-radius:24%;display:block;object-fit:cover;box-shadow:0 10px 22px rgba(0,0,0,.45)}
 .radiobar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);width:min(560px,calc(100% - 18px));display:flex;align-items:center;gap:8px;background:rgba(12,15,28,.94);border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:9px 10px;z-index:30;backdrop-filter:blur(14px)}
-.radiobar img{width:44px;height:44px;border-radius:14px;flex:none}
-.radiobar .rt{flex:1;min-width:92px}.radiobar .rt b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.radiobar .rt small{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.radiobar img{width:40px;height:40px;border-radius:13px;flex:none}
+.radiobar .rt{flex:1;min-width:118px}.radiobar .rt b{display:block;font-size:15px;white-space:nowrap}.radiobar .rt small{color:var(--mut);white-space:nowrap;display:block;font-size:12.5px}
 .radiobar button{border:0;background:transparent;color:#fff;font-size:17px;padding:4px}
-.radiobar .play{width:46px;height:46px;border-radius:50%;background:#fff;color:#14141e;font-size:19px;flex:none}
-.radiobar .rbtn{background:linear-gradient(135deg,#ff6a00,#ff4800);border-radius:18px;padding:12px 14px;font-weight:800;font-size:15px}
+.radiobar .play{width:44px;height:44px;border-radius:50%;background:#fff;color:#14141e;font-size:19px;flex:none}
+.radiobar .rbtn{background:linear-gradient(135deg,#ff6a00,#ff4800);border-radius:17px;padding:11px 13px;font-weight:800;font-size:15px;flex:none}
 .tile h3{margin:7px 0 1px;font-size:13px;line-height:1.15;text-shadow:0 1px 6px rgba(0,0,0,.6)}.tile p{margin:0;color:#c7d2ea;font-size:10.5px;line-height:1.2;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .tile .arr{display:none}
 .card{background:var(--card);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:16px;margin:13px 0;backdrop-filter:blur(12px);box-shadow:0 12px 28px rgba(0,0,0,.28)}
@@ -85,7 +87,7 @@ video{width:100%;aspect-ratio:16/9;background:#000;border-radius:18px}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem("vt_"+k))??d}catch(e){return d}},set(k,v){localStorage.setItem("vt_"+k,JSON.stringify(v))}};
-let S=Object.assign({lang:"tr",theme:"istanbul",night:false,voice:true,greet:true,intro:true,ev:"",is:"",profiles:[],active:-1,epgUrl:"",pin:"",recent:[],park:null},store.get("settings",{}));
+let S=Object.assign({lang:"tr",theme:"istanbul",night:false,voice:true,greet:true,greetName:"Vites",intro:true,ev:"",is:"",profiles:[],active:-1,epgUrl:"",pin:"",recent:[],park:null},store.get("settings",{}));
 const save=()=>store.set("settings",S);
 const I18N={
 tr:{radio:"Radyo",radioS:"Bas, çalsın",nav:"Navigasyon",navS:"Yol tarifi",radar:"Radar",radarS:"Kamera uyarısı",speed:"Hızım",speedS:"Kaçla gidiyorum",tv:"TV IPTV",tvS:"M3U • Xtream • Stalker",park:"Park Yeri",parkS:"Arabam nerede",fuel:"Benzinlik",fuelS:"Yakıt ve şarj",weather:"Hava",weatherS:"Bugün nasıl?",phone:"Telefon",phoneS:"Hızlı ara",whatsapp:"WhatsApp",whatsappS:"Mesaj gönder",homework:"Ev / İş",homeworkS:"Kayıtlı adresler",themes:"Temalar",themesS:"Görünümü değiştir",settings:"Ayarlar",settingsS:"Uygulamayı düzenle",cast:"Ekran Yansıtma",castS:"Televizyona yansıt",assistant:"Asistan",assistantS:"Sesli komut ver",offline:"Harita",offlineS:"İnternetsiz harita",back:"Geri"},
@@ -114,7 +116,7 @@ function home(){
  <header style="min-height:0;align-items:center"><img src="assets/header-logo.png" alt="VitesEnGo" style="width:56%;max-width:300px">
  <button id="speedPill" onclick="go('speed')" style="margin-top:0;color:#fff"><span class="sign" id="pillLimit">${limit||"--"}</span><span><b id="pillSpeed">${Math.round(speedKmh)}</b> km/h<br><small id="pillRoad">${esc(road||"Limit bilinmiyor")}</small></span></button></header>
  <header style="min-height:0;margin-top:10px;align-items:center"><div>
-  <div class="greet">${greeting()}</div>
+  <div class="greet">${greeting()}${String(S.greetName??"Vites").trim()?", "+esc(String(S.greetName).trim()):""}</div>
   <div class="date">${new Date().toLocaleDateString("tr-TR",{day:"numeric",month:"long",weekday:"long"})}</div>
   <div class="headWeather" id="headWeather">${lastWeather||"Hava: —"}</div></div>
   <div class="clock" id="clock">${new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</div></header>
@@ -122,8 +124,7 @@ function home(){
  <div class="grid">${tiles.map(([id,ic])=>`<button class="tile" onclick="go('${id}')"><img class="ic" src="assets/icons/${ic}.png" alt=""><h3>${t(id)}</h3><p>${t(id+"S")}</p></button>`).join("")}</div>
  <section class="card warn"><b>iPhone notu:</b> <span class="sub">Ekran kapalıyken ses ve bazı IPTV yayınları Safari sınırları nedeniyle durabilir veya açılmayabilir.</span></section>
  <div class="radiobar"><img src="assets/icons/kule.png" alt=""><div class="rt"><b>Vites Radyo</b><small>Bas, çalsın</small></div>
- <button onclick="go('radio')" aria-label="Önceki">⏮</button><button class="play" onclick="go('radio')" aria-label="Oynat">▶</button>
- <button onclick="go('radio')" aria-label="Sonraki">⏭</button><button onclick="go('settings')" aria-label="Ses">🔊</button>
+ <button class="play" onclick="go('radio')" aria-label="Oynat">▶</button>
  <button class="rbtn" onclick="go('radio')">📻 Radyo</button></div>`;
  const standalone=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;
  if(!standalone&&/iPhone|iPad/.test(navigator.userAgent))$("#install").style.display="block";
@@ -247,12 +248,17 @@ function speakTR(txt){
  try{const u=new SpeechSynthesisUtterance(txt);u.lang="tr-TR";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
  const a=$("#asstAnswer");if(a)a.textContent=txt;
 }
+function greetingText(){
+ const name=String(S.greetName??"Vites").trim();
+ return `${greeting()}. Hoş geldin${name?" "+name:""}, hayırlı yolculuklar!`
+  +(lastWeather?` Hava ${lastWeather.replace("°C"," derece")}.`:"")
+  +` Vitese at, yola devam et.`;}
 let greeted=false;
 function maybeGreet(){
  if(greeted||!S.greet)return;greeted=true;
  fetchHeaderWeather();
  setTimeout(()=>{
-   const msg=`${greeting()} Vites, hayırlı yolculuklar!`+(lastWeather?` Hava ${lastWeather.replace("°C"," derece")}.`:"");
+   const msg=greetingText();
    speakTR(msg);
    // iOS ilk dokunusta ses ister: konusma baslamadiysa ilk dokunusta soyle
    setTimeout(()=>{if(!speechSynthesis.speaking){
@@ -327,32 +333,36 @@ function offlineScreen(){
 }
 function loadLeaflet(cb){
  if(window.L)return cb();
+ const urls=["https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
+             "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"];
  const css=document.createElement("link");css.rel="stylesheet";
- css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(css);
- const js=document.createElement("script");js.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
- js.onload=cb;js.onerror=()=>{const e=$("#offst");if(e)e.textContent="Harita yüklenemedi, interneti kontrol edip tekrar dene."};
- document.head.appendChild(js);
+ css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";if(document.head)document.head.appendChild(css);
+ (function next(i){
+  if(i>=urls.length){const e=$("#offst");if(e)e.textContent="Harita yüklenemedi, interneti kontrol edip tekrar dene.";return}
+  const js=document.createElement("script");js.src=urls[i];
+  js.onload=cb;js.onerror=()=>next(i+1);
+  document.head.appendChild(js);
+ })(0);
 }
 const offTileUrl=(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
 function offInit(){
  const st=$("#offst");if(!st||!window.L)return;
- const Layer=L.GridLayer.extend({createTile(coords,done){
-   const img=document.createElement("img");img.alt="";
-   const url=offTileUrl(coords.z,coords.x,coords.y);
-   const finish=src=>{img.src=src;done(null,img)};
-   if(window.caches){caches.open("vitesengo-tiles-v1").then(async c=>{
-     const hit=await c.match(url);
-     if(hit)return finish(URL.createObjectURL(await hit.blob()));
-     const r=await fetch(url);if(r.ok)c.put(url,r.clone());
-     finish(URL.createObjectURL(await r.blob()));
-   }).catch(()=>finish(url))}
-   else finish(url);
-   return img}});
- offMap=L.map("offmap").setView(pos?[pos.lat,pos.lon]:[52.1,5.2],pos?14:8);
- new Layer({maxZoom:19,attribution:"© OpenStreetMap"}).addTo(offMap);
- if(pos){L.marker([pos.lat,pos.lon]).addTo(offMap).bindPopup("Buradasın");
-  st.textContent="Konumun gösteriliyor. Kaydetmek istediğin bölgeyi haritada ortala."}
- else st.textContent="Konum alınamadı; haritayı elle gezdirip bölgeyi kaydedebilirsin.";
+ try{
+  if(offMap){try{offMap.remove()}catch(e){}offMap=null}
+  offMap=L.map("offmap").setView(pos?[pos.lat,pos.lon]:[52.1,5.2],pos?14:8);
+  const layer=L.tileLayer(offTileUrl("{z}","{x}","{y}"),{maxZoom:19,attribution:"© OpenStreetMap"});
+  let tileOk=false,tileErr=0;
+  layer.on("tileload",()=>{if(!tileOk){tileOk=true;const s2=$("#offst");
+    if(s2&&/yükleniyor/.test(s2.textContent))s2.textContent="Harita açık. Kaydetmek istediğin bölgeyi ortala."}});
+  layer.on("tileerror",()=>{tileErr++;if(!tileOk&&tileErr>=4){const s2=$("#offst");
+    if(s2)s2.textContent="Harita parçaları alınamadı, interneti kontrol edip tekrar dene."}});
+  layer.addTo(offMap);
+  setTimeout(()=>{try{offMap.invalidateSize()}catch(e){}},120);
+  setTimeout(()=>{try{offMap.invalidateSize()}catch(e){}},600);
+  if(pos){L.marker([pos.lat,pos.lon]).addTo(offMap).bindPopup("Buradasın");
+   st.textContent="Konumun gösteriliyor. Kaydetmek istediğin bölgeyi haritada ortala."}
+  else st.textContent="Konum alınamadı; harita Hollanda merkezinde. Elle gezdirip bölgeyi kaydedebilirsin.";
+ }catch(e){st.textContent="Harita açılamadı, tekrar dene."}
 }
 function tileXY(lat,lon,z){const n=2**z;
  return[Math.floor((lon+180)/360*n),
@@ -388,7 +398,7 @@ async function fuelScreen(){
  }catch(e){if(myToken===navToken&&$("#fuelInfo"))$("#fuelInfo").textContent="Liste alınamadı, interneti kontrol et."}};
  if(pos)run();else navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lon:p.coords.longitude};run()},()=>{if(myToken===navToken&&$("#fuelInfo"))$("#fuelInfo").textContent="Konum izni gerekli."});
 }
-const THEMES=[["istanbul","🌉 İstanbul"],["hollanda","🌷 Hollanda"],["kapadokya","🎈 Kapadokya"],["sari-lacivert","🟡🔵 Sarı-Lacivert"],["sari-kirmizi","🟡🔴 Sarı-Kırmızı"],["siyah-beyaz","⚫⚪ Siyah-Beyaz"],["bordo-mavi","🟣🔵 Bordo-Mavi"],["turuncu","🟠 Turuncu"],["gece","🌙 Gece Mavisi"]];
+const THEMES=[["istanbul","🌉 İstanbul"],["hollanda","🌷 Hollanda"],["kapadokya","🎈 Kapadokya"],["sari-lacivert","🟡🔵 Sarı-Lacivert"],["sari-kirmizi","🟡🔴 Sarı-Kırmızı"],["siyah-beyaz","⚫⚪ Siyah-Beyaz"],["bordo-mavi","🟣🔵 Bordo-Mavi"],["kirmizi-beyaz","🔴⚪ Kırmızı-Beyaz"],["turuncu","🟠 Turuncu"],["gece","🌙 Gece Mavisi"]];
 function themesScreen(){
  $("#app").innerHTML=head(t("themes"),"Renk ve görünümü değiştir; takım renkleri logosuzdur")+`<div class="grid">${THEMES.map(([id,name])=>`<button class="tile" style="--c1:#26336b;--c2:#0b1020;min-height:104px" onclick="S.theme='${id}';save();applyLook();themesScreen()"><span class="ic">🎨</span><h3>${name}</h3><p>${S.theme===id?"✓ Seçili":"Seç"}</p></button>`).join("")}</div>`;
 }
@@ -409,18 +419,22 @@ function settingsScreen(open=""){
  ${cat("asistan","🎙️","Asistan","Sesli karşılama ve komutlar",`
    <p class="sub">Asistan komutları anlar; internet yapay zekâsı değildir, telefonda çalışır.</p>
    ${sw("greet","Sesli karşılama","Açılışta selamlama söyler")}
+   <label>Karşılama adı — asistan sana bu isimle seslenir</label>
+   <input id="greetName" value="${esc(S.greetName??"Vites")}" placeholder="örn. Cuma Başkanım"
+     oninput="S.greetName=this.value;save()">
+   <button class="btn block sec" onclick="speakTR(greetingText())">🔊 Karşılamayı Dene</button>
    ${sw("voice","Sesli uyarı","Kamera yaklaşınca konuşur")}
    <button class="btn block sec" onclick="go('assistant')">🎙️ Asistanı Aç</button>`)}
  ${cat("ses","🔊","Ses ve video","Radyo ve IPTV notları",`<p class="sub">Ekran kapalıyken ses ve bazı IPTV yayınları iPhone/Safari tarafından durdurulabilir. Bu Apple sınırıdır.</p><button class="btn block sec" onclick="go('radio')">📻 Radyo</button><button class="btn block sec" onclick="go('tv')">📺 TV / IPTV</button>`)}
  ${cat("ana","🏠","Ana ekran","Kısayollar ve adresler",`<button class="btn block sec" onclick="go('homework')">🏠 Ev / İş Adresleri</button><button class="btn block sec" onclick="go('themes')">🎨 Temalar</button>`)}
  ${cat("sistem","🧩","Sistem","Güncelleme ve hakkında",`
-   <p><b>Sürüm:</b> iPhone Web v1.4</p>
-   <p class="sub"><b>Yenilikler v1.4:</b> Ana ekranın üstünde selamlama, tarih, büyük saat ve hava durumu. Sesli karşılama ve Asistan eklendi. Ekran Yansıtma ve Çevrimdışı Harita eklendi. Hava, Takvim, Yolculuk ve Trafik kutucukları kaldırıldı. Alt radyo çubuğundaki yazı kesilmesi düzeltildi.</p>
+   <p><b>Sürüm:</b> iPhone Web v1.5</p>
+   <p class="sub"><b>Yenilikler v1.5:</b> Çevrimdışı Harita düzeltildi (harita artık görünüyor). Alt radyo çubuğundaki yazı kesilmesi düzeltildi. Karşılama adı ayarlanabilir: asistan sana yazdığın isimle seslenir. Tema seçimi düzeltildi, program kapanmıyor.</p>
    <button class="btn block sec" onclick="location.reload(true)">🔄 Güncellemeyi Kontrol Et</button>`)}
  ${cat("onar","🛠️","Onarma ekranı","Bir şey çalışmıyorsa",`
    <p class="sub">Konum için Safari ayarlarından konum iznini aç. IPTV açılmıyorsa yayın adresi veya CORS engeli olabilir.</p>
    <button class="btn block sec" onclick="if(confirm('Ayarlar sıfırlansın mı? IPTV profilleri de silinir.')){localStorage.clear();location.reload()}">Ayarları Sıfırla</button>`)}
- <section class="card center"><img src="assets/logo.png" style="width:92px;border-radius:24%"><h3>VitesEnGo</h3><p class="mut">Vitese at ve git!<br>iPhone Web v1.4<br>VitesHub — made by C.Er</p></section>`;
+ <section class="card center"><img src="assets/logo.png" style="width:92px;border-radius:24%"><h3>VitesEnGo</h3><p class="mut">Vitese at ve git!<br>iPhone Web v1.5<br>VitesHub — made by C.Er</p></section>`;
 }
 let iptvTab="home",iptvItems=[],iptvCats=[],iptvCat="Tümü",epg={},iptvKind="live";
 function activeProfile(){return S.profiles[S.active]||null}
@@ -574,7 +588,7 @@ function iptvSettings(){
  <h3>Oynatıcı Ayarları</h3><p class="sub">HLS yayınları Safari'nin kendi oynatıcısıyla açılır.</p></section>
  <section class="card"><h3>Ebeveyn Kilidi</h3><label>PIN (boş bırakırsan kapalı)</label><input id="pin" inputmode="numeric" value="${esc(S.pin)}"><button class="btn block" onclick="S.pin=$('#pin').value.trim();save();alert('PIN kaydedildi')">PIN Kaydet</button>
  <button class="btn block sec" onclick="S.recent=[];save();alert('Geçmiş temizlendi')">Geçmişi Temizle</button></section>
- <section class="card center"><h3>Hakkında</h3><p class="mut">VitesEnGo iPhone Web v1.4<br>Vitese at ve git!<br>VitesHub — made by C.Er</p></section>`);
+ <section class="card center"><h3>Hakkında</h3><p class="mut">VitesEnGo iPhone Web v1.5<br>Vitese at ve git!<br>VitesHub — made by C.Er</p></section>`);
 }
 function go(id){
  navToken++;currentScreen=id;
