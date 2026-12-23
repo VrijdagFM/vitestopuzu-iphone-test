@@ -72,6 +72,10 @@ video{width:100%;aspect-ratio:16/9;background:#000;border-radius:18px}
 .cat b{font-size:18px}.cat p{margin:3px 0 0;color:var(--mut);font-size:13px}.cat .arr{margin-left:auto;font-size:24px}
 .switch{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.1)}
 .switch input{width:52px;height:31px;accent-color:#34c759;margin:0}
+.subcard{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:15px;margin:12px 0}
+.subcard h3{margin:0 0 6px;font-size:20px}
+.inrow{display:flex;gap:10px;align-items:center}.inrow input{flex:1;margin:6px 0}
+.checkbtn{width:52px;height:52px;flex:none;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#7cc8ff;font-size:26px;font-weight:900}
 #intro{position:fixed;inset:0;z-index:100;background:#041236;display:grid;place-items:center;text-align:center;transition:opacity .45s}
 #intro video{width:min(100vw,560px);height:100dvh;object-fit:cover;background:#041236;border-radius:0;aspect-ratio:auto}
 .introSkip{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 26px);color:rgba(220,230,255,.85);font-size:13px;font-weight:600;text-shadow:0 1px 8px #000}
@@ -87,7 +91,7 @@ video{width:100%;aspect-ratio:16/9;background:#000;border-radius:18px}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem("vt_"+k))??d}catch(e){return d}},set(k,v){localStorage.setItem("vt_"+k,JSON.stringify(v))}};
-let S=Object.assign({lang:"tr",theme:"istanbul",night:false,voice:true,greet:true,greetName:"Vites",intro:true,ev:"",is:"",profiles:[],active:-1,shortcuts:[],epgUrl:"",pin:"",recent:[],park:null},store.get("settings",{}));
+let S=Object.assign({lang:"tr",theme:"istanbul",night:false,voice:true,greet:true,greetWeather:true,assistant:true,aiKey:"",aiModel:"gemini-2.5-flash",greetName:"Vites",intro:true,ev:"",is:"",profiles:[],active:-1,shortcuts:[],epgUrl:"",pin:"",recent:[],park:null},store.get("settings",{}));
 const save=()=>store.set("settings",S);
 const I18N={
 tr:{radio:"Radyo",radioS:"Bas, çalsın",nav:"Navigasyon",navS:"Yol tarifi",radar:"Radar",radarS:"Kamera uyarısı",speed:"Hızım",speedS:"Kaçla gidiyorum",tv:"TV IPTV",tvS:"M3U • Xtream • Stalker",park:"Park Yeri",parkS:"Arabam nerede",fuel:"Benzinlik",fuelS:"Yakıt ve şarj",weather:"Hava",weatherS:"Bugün nasıl?",phone:"Telefon",phoneS:"Hızlı ara",whatsapp:"WhatsApp",whatsappS:"Mesaj gönder",homework:"Ev / İş",homeworkS:"Kayıtlı adresler",themes:"Temalar",themesS:"Görünümü değiştir",settings:"Ayarlar",settingsS:"Uygulamayı düzenle",cast:"Ekran Yansıtma",castS:"Televizyona yansıt",assistant:"Asistan",assistantS:"Sesli komut ver",offline:"Harita",offlineS:"İnternetsiz harita",apps:"Uygulama Ekle",appsS:"Kısayol ekle",hospital:"Hastane",hospitalS:"Yakındakiler",hotel:"Otel",hotelS:"Yakındakiler",pharmacy:"Eczane",pharmacyS:"Yakındakiler",rest:"Mola Yeri",restS:"Dinlenme tesisi",back:"Geri"},
@@ -256,15 +260,48 @@ async function fetchHeaderWeather(){
    ()=>{weatherFetching=false});
  else weatherFetching=false;
 }
+function pickTurkishVoice(){
+ try{
+  const vs=speechSynthesis.getVoices().filter(v=>/^tr/i.test(v.lang));
+  if(!vs.length)return null;
+  const female=/female|woman|kadın|bayan|emel|filiz|yelda|zeynep|elif|ayşe|fatma|merve|selin|defne|ece|gizem|pınar|seda/i;
+  const male=/\bmale\b|erkek|ahmet|\bcem\b|mehmet|mustafa|emre|kerem/i;
+  vs.sort((a,b)=>((female.test(b.name)?2:0)-(male.test(b.name)?2:0))
+                -((female.test(a.name)?2:0)-(male.test(a.name)?2:0)));
+  return vs[0];
+ }catch(e){return null}}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
 function speakTR(txt){
- try{const u=new SpeechSynthesisUtterance(txt);u.lang="tr-TR";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+ try{const u=new SpeechSynthesisUtterance(txt);u.lang="tr-TR";
+  const v=pickTurkishVoice();if(v)u.voice=v;
+  u.pitch=1.05;u.rate=0.96;
+  speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
  const a=$("#asstAnswer");if(a)a.textContent=txt;
 }
+function numberWordsTr(n){
+ const ones=["sıfır","bir","iki","üç","dört","beş","altı","yedi","sekiz","dokuz"];
+ const tens=["","on","yirmi","otuz","kırk","elli"];
+ if(n<0)return "eksi "+numberWordsTr(-n);
+ if(n<10)return ones[n];
+ if(n<60)return tens[Math.floor(n/10)]+(n%10?" "+ones[n%10]:"");
+ return String(n)}
+function weatherSentence(){
+ const m=String(lastWeather).match(/(-?\d+)\s*°C/);if(!m)return "";
+ const temp=parseInt(m[1],10);
+ let cond=String(lastWeather).replace(/-?\d+\s*°C/,"").replace(/[^\p{L} ]/gu," ")
+   .replace(/\s+/g," ").trim().toLocaleLowerCase("tr-TR");
+ if(cond==="az bulutlu")cond="parçalı bulutlu";
+ const comment=cond.includes("açık")?"güzel bir gün"
+  :(cond.includes("parçalı")||cond.includes("bulutlu"))?"sakin bir gün"
+  :(cond.includes("yağmur")||cond.includes("sağanak")||cond.includes("çisenti"))?"yol ıslak olabilir, dikkatli sür"
+  :cond.includes("kar")?"yol kaygan olabilir, dikkatli sür"
+  :cond.includes("sis")?"görüş az olabilir, dikkatli sür"
+  :cond.includes("gök")?"dikkatli sür":"sakin bir gün";
+ return ` Dışarıda hava ${numberWordsTr(temp)} derece${cond?", "+cond:""}, ${comment}.`}
 function greetingText(){
  const name=String(S.greetName??"Vites").trim();
- return `${greeting()}. Hoş geldin${name?" "+name:""}, hayırlı yolculuklar!`
-  +(lastWeather?` Hava ${lastWeather.replace("°C"," derece")}.`:"")
-  +` Vitese at, yola devam et.`;}
+ return `Hoş geldin${name?" "+name:""}. Keyifli sürüşler dilerim.`
+  +((S.greetWeather!==false&&lastWeather)?weatherSentence():"")}
 let greeted=false;
 function maybeGreet(){
  if(greeted||!S.greet)return;greeted=true;
@@ -279,6 +316,7 @@ function maybeGreet(){
  },lastWeather?400:2500);
 }
 function handleCommand(raw){
+ if(S.assistant===false){speakTR("Asistan kapalı. Ayarlar, Asistan bölümünden açabilirsin.");return}
  const said=String(raw||"").toLocaleLowerCase("tr-TR").replace(/[.,!?;:"]/g," ").trim();
  const say=(m,fn)=>{speakTR(m);if(fn)fn()};
  if(said.includes("yansıt")||said.includes("yansit"))say("Ekran yansıtmayı açıyorum",()=>go("cast"));
@@ -303,16 +341,47 @@ function handleCommand(raw){
  else if(said.includes("tema"))say("Temaları açıyorum",()=>go("themes"));
  else if(said.includes("harita"))say("Çevrimdışı haritayı açıyorum",()=>go("offline"));
  else if(said.includes("hız")||said.includes("hiz"))say(`Şu an ${Math.round(speedKmh)} kilometre hızla gidiyorsun`,()=>go("speed"));
- else say("Anlayamadım. Radyo, navigasyon, eve yol tarifi, hava durumu veya saat kaç diyebilirsin.");
+ else askGemini(String(raw||"").trim());
 }
+const AI_MODELS=[["gemini-2.5-flash","Dengeli (Gemini 2.5 Flash)"],["gemini-2.5-flash-lite","Hızlı (Gemini 2.5 Flash-Lite)"],["gemini-3.5-flash-lite","Yeni (Gemini 3.5 Flash-Lite)"]];
+function aiModelName(){const m=AI_MODELS.find(x=>x[0]===S.aiModel);return m?m[1]:AI_MODELS[0][1]}
+async function askGemini(question,isTest){
+ const setStatus=m=>{const e=$("#aiStatus");if(e)e.textContent=m;const a=$("#asstAnswer");if(a)a.textContent=m};
+ if(!S.aiKey){const msg="Yapay zekâ bağlı değil. Ayarlar > Asistan > Yapay zekâ bölümünden ücretsiz Gemini anahtarı ekleyebilirsin. Radyo, navigasyon, hava durumu gibi komutlar anahtarsız da çalışır.";
+   speakTR(msg);const a=$("#asstAnswer");if(a)a.innerHTML=esc(msg)+'<br><button class="btn block sec" onclick="settingsScreen(\'asistan\')">⚙️ Asistan Ayarlarını Aç</button><a class="btn block sec" href="https://gemini.google.com" target="_blank" rel="noopener">🌐 Gemini Webi Aç</a>';return}
+ setStatus(isTest?"⏳ Bağlantı deneniyor…":"Bir saniye, yapay zekâya soruyorum…");
+ try{
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${S.aiModel||AI_MODELS[0][0]}:generateContent`,{
+   method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":S.aiKey},
+   body:JSON.stringify({systemInstruction:{parts:[{text:"Sen VitesEnGo uygulamasının Türkçe sesli asistanısın. Kısa, sade ve net cevap ver (en fazla 3-4 cümle)."}]},
+    contents:[{parts:[{text:isTest?"Sadece şunu söyle: Bağlantı tamam.":question}]}],
+    generationConfig:{maxOutputTokens:400,temperature:0.7}})});
+  if(!r.ok){const msg=r.status===429?"Ücretsiz sınır doldu. Bir süre bekleyip tekrar dene."
+    :(r.status===400||r.status===401||r.status===403)?"Anahtar kabul edilmedi. Anahtarı doğru kopyaladığını kontrol et; gerekirse AI Studio'dan yeni anahtar al."
+    :r.status===404?"Seçili model bulunamadı. Ayarlardan başka model seç."
+    :"Yapay zekâya ulaşılamadı (hata "+r.status+"). İnterneti kontrol edip tekrar dene.";
+   setStatus("⚠️ "+msg);speakTR(msg);return}
+  const j=await r.json();
+  const ans=(j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||"").join("").trim();
+  if(!ans){setStatus("⚠️ Yapay zekâ boş cevap verdi, tekrar dene.");return}
+  if(isTest)setStatus("✅ Bağlantı tamam. Yapay zekâ hazır.");
+  speakTR(ans);
+ }catch(e){const msg="Yapay zekâya ulaşılamadı. İnterneti kontrol edip tekrar dene; olmazsa Gemini webini açabilirsin.";
+  setStatus("⚠️ "+msg);speakTR(msg);
+  const a=$("#asstAnswer");if(a)a.innerHTML=esc(msg)+'<br><a class="btn block sec" href="https://gemini.google.com" target="_blank" rel="noopener">🌐 Gemini Webi Aç</a>'}
+}
+function saveAiKey(){S.aiKey=$("#aiKey").value.trim();save();
+ const e=$("#aiStatus");if(e)e.textContent=S.aiKey?"Durum: anahtar kaydedildi ✓ Şimdi bağlantıyı dene.":"Durum: anahtar yok — yapay zekâ kapalı, komutlar çalışır."}
+function cycleAiModel(){let i=AI_MODELS.findIndex(x=>x[0]===S.aiModel);S.aiModel=AI_MODELS[(i+1)%AI_MODELS.length][0];save();settingsScreen("asistan")}
+function saveGreetName(){S.greetName=$("#greetName").value.trim();save();alert("İsim kaydedildi ✓")}
 function assistantScreen(){
  $("#app").innerHTML=head(t("assistant"),"Konuş veya yaz, bölüm kendiliğinden açılsın")+`
  <section class="card">
  <button class="btn block" id="micBtn" onclick="startListen()">🎙️ Konuş</button>
- <input id="cmd" placeholder="veya yaz: radyoyu aç, hava durumu, saat kaç…">
+ <input id="cmd" placeholder="veya yaz: radyoyu aç, hava durumu, ya da bir soru sor…">
  <button class="btn block sec" onclick="handleCommand($('#cmd').value)">Gönder</button>
  <p class="sub" id="asstAnswer">Örnekler: "Radyoyu aç", "Navigasyon", "Eve yol tarifi", "Radar", "Hızım", "Televizyon", "Hava durumu", "Saat kaç", "Benzinlik", "Park yeri", "Ayarlar", "Temalar", "Ekran yansıtma".</p>
- <p class="sub">Asistan komutları anlar; internet yapay zekâsı değildir, telefonda çalışır.</p></section>`;
+ <p class="sub">Komutlar telefonda çalışır. Bilmediği soruları yapay zekâ cevaplar; bunun için Ayarlar &gt; Asistan &gt; Yapay zekâ bölümünden ücretsiz Gemini anahtarı ekle.</p></section>`;
 }
 function startListen(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -470,26 +539,37 @@ function settingsScreen(open=""){
    ${sw("voice","Sesli uyarı","Kamera yaklaşınca söyler")}
    <button class="btn block sec" onclick="go('radar')">📷 Vites Radar'ı Aç</button>
    <button class="btn block sec" onclick="go('park')">🅿️ Park Yeri</button>`)}
- ${cat("asistan","🎙️","Asistan","Sesli karşılama ve komutlar",`
-   <p class="sub">Asistan komutları anlar; internet yapay zekâsı değildir, telefonda çalışır.</p>
-   ${sw("greet","Sesli karşılama","Açılışta selamlama söyler")}
-   <label>Karşılama adı — asistan sana bu isimle seslenir</label>
-   <input id="greetName" value="${esc(S.greetName??"Vites")}" placeholder="örn. Cuma Başkanım"
-     oninput="S.greetName=this.value;save()">
-   <button class="btn block sec" onclick="speakTR(greetingText())">🔊 Karşılamayı Dene</button>
-   ${sw("voice","Sesli uyarı","Kamera yaklaşınca konuşur")}
-   <button class="btn block sec" onclick="go('assistant')">🎙️ Asistanı Aç</button>`)}
+ ${cat("asistan","🎙️","Asistan","Sesli karşılama, komutlar ve yapay zekâ",`
+   <div class="subcard"><h3>VitesEnGo Asistan</h3>
+   ${sw("assistant","Asistan açık","Mikrofon düğmesi asistanı açar. Komutları asistan kendi anlar ve yapar, kendi sesiyle konuşur")}
+   <button class="btn block sec" onclick="go('assistant')">🎙️ Şimdi konuş</button><p class="sub">Asistan sesi: güzel Türkçe bayan sesi önceliklidir.</p><button class="btn block sec" onclick="speakTR('Hoş geldin, ben VitesEnGo asistanıyım. Keyifli sürüşler dilerim.')">🔊 Asistan sesini dene</button></div>
+   <div class="subcard"><h3>Yapay zekâ</h3>
+   <p class="sub">İsteğe bağlı: Gemini, asistanın bilmediği sorular için yalnızca internetten bilgi getirir. Radyo, navigasyon, hava durumu gibi komutlar anahtarsız, telefonda çalışır. Yapay zekâ kullanıldığında sorunun yazısı Google'a gider.</p>
+   <p class="sub">Ücretsiz anahtar nasıl alınır?<br>1. Aşağıdaki "Anahtar al" düğmesine bas, Google hesabınla gir.<br>2. "Create API key" (API anahtarı oluştur) düğmesine bas.<br>3. Çıkan anahtarı kopyala, buraya yapıştır, ✓ düğmesine bas.<br>Anahtar yalnızca bu telefonda saklanır, kimseyle paylaşma.</p>
+   <div class="inrow"><input id="aiKey" type="password" value="${esc(S.aiKey||"")}" placeholder="Gemini anahtarını buraya yapıştır" autocomplete="off"><button class="checkbtn" onclick="saveAiKey()" aria-label="Kaydet">✓</button></div>
+   <p class="sub" id="aiStatus">${S.aiKey?"Durum: anahtar kayıtlı ✓":"Durum: anahtar yok — yapay zekâ kapalı, komutlar çalışır."}</p>
+   <a class="btn block sec" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">🔑 Anahtar al (Google AI Studio)</a>
+   <button class="btn block sec" onclick="askGemini('',true)">🧪 Bağlantıyı dene</button>
+   <button class="btn block sec" onclick="cycleAiModel()">Model: ${aiModelName()} — değiştirmek için bas</button>
+   <button class="btn block sec" onclick="S.aiKey='';save();settingsScreen('asistan')">🗑️ Anahtarı sil</button></div>
+   <div class="subcard"><h3>Karşılama ve Kişiselleştirme</h3>
+   <p class="sub">Adın ve açılışta karşılama mesajı.</p>
+   <label>Adın — asistan sana bu isimle seslenir</label>
+   <div class="inrow"><input id="greetName" value="${esc(S.greetName??"Vites")}" placeholder="örn. Cuma Başkanım"><button class="checkbtn" onclick="saveGreetName()" aria-label="Kaydet">✓</button></div>
+   ${sw("greet","Karşılama sesi","Açılışta \"Hoş geldin, keyifli sürüşler dilerim\" der")}
+   ${sw("greetWeather","Karşılamada hava durumu","Yaklaşık konum Open-Meteo servisine gönderilir; yağmur, kar, buzlanma gibi uyarılar söylenir")}
+   <button class="btn block sec" onclick="fetchHeaderWeather();speakTR(greetingText())">🔊 Karşılamayı dinle</button></div>`)}
  ${cat("ses","🔊","Ses ve video","Radyo ve IPTV notları",`<p class="sub">Ekran kapalıyken ses ve bazı IPTV yayınları iPhone/Safari tarafından durdurulabilir. Bu Apple sınırıdır.</p><button class="btn block sec" onclick="go('radio')">📻 Radyo</button><button class="btn block sec" onclick="go('tv')">📺 TV / IPTV</button>`)}
  ${cat("ana","🏠","Ana ekran","Kısayollar ve adresler",`<button class="btn block sec" onclick="go('homework')">🏠 Ev / İş Adresleri</button><button class="btn block sec" onclick="go('themes')">🎨 Temalar</button><button class="btn block sec" onclick="appsScreen()">➕ Uygulama Ekle — kısayol ekle</button><button class="btn block sec" onclick="fuelCalcScreen()">⛽ Yakıt Hesabı — L/100 km hesapla</button>`)}
  ${cat("sistem","🧩","Sistem","Güncelleme ve hakkında",`
-   <p><b>Sürüm:</b> iPhone Web v1.6</p>
+   <p><b>Sürüm:</b> iPhone Web v1.7</p>
    <p class="sub"><b>Yenilikler v1.6:</b> Hastane, Otel, Eczane ve Mola listeleri düzeltildi. Uygulama Ekle ile kısayol kutucuğu eklenir. Yakıt Hesabı Ayarlar içinde. Yeni logo: VITES siyah, EN beyaz, GO turuncu.</p>
    <p class="sub">Güncelleme buradan yapılır: yeni sürüm yayınlanınca bu düğmeye bas, sayfa yenilenir.</p>
    <button class="btn block sec" onclick="location.reload(true)">🔄 Güncellemeyi Kontrol Et</button>`)}
  ${cat("onar","🛠️","Onarma ekranı","Bir şey çalışmıyorsa",`
    <p class="sub">Konum için Safari ayarlarından konum iznini aç. IPTV açılmıyorsa yayın adresi veya CORS engeli olabilir.</p>
    <button class="btn block sec" onclick="if(confirm('Ayarlar sıfırlansın mı? IPTV profilleri de silinir.')){localStorage.clear();location.reload()}">Ayarları Sıfırla</button>`)}
- <section class="card center"><img src="assets/logo.png" style="width:92px;border-radius:24%"><h3>VitesEnGo</h3><p class="mut">Vitese at ve git!<br>iPhone Web v1.6<br>VitesHub — made by C.Er</p></section>`;
+ <section class="card center"><img src="assets/logo.png" style="width:92px;border-radius:24%"><h3>VitesEnGo</h3><p class="mut">Vitese at ve git!<br>iPhone Web v1.7<br>VitesHub — made by C.Er</p></section>`;
 }
 let iptvTab="home",iptvItems=[],iptvCats=[],iptvCat="Tümü",epg={},iptvKind="live";
 function activeProfile(){return S.profiles[S.active]||null}
@@ -643,7 +723,7 @@ function iptvSettings(){
  <h3>Oynatıcı Ayarları</h3><p class="sub">HLS yayınları Safari'nin kendi oynatıcısıyla açılır.</p></section>
  <section class="card"><h3>Ebeveyn Kilidi</h3><label>PIN (boş bırakırsan kapalı)</label><input id="pin" inputmode="numeric" value="${esc(S.pin)}"><button class="btn block" onclick="S.pin=$('#pin').value.trim();save();alert('PIN kaydedildi')">PIN Kaydet</button>
  <button class="btn block sec" onclick="S.recent=[];save();alert('Geçmiş temizlendi')">Geçmişi Temizle</button></section>
- <section class="card center"><h3>Hakkında</h3><p class="mut">VitesEnGo iPhone Web v1.6<br>Vitese at ve git!<br>VitesHub — made by C.Er</p></section>`);
+ <section class="card center"><h3>Hakkında</h3><p class="mut">VitesEnGo iPhone Web v1.7<br>Vitese at ve git!<br>VitesHub — made by C.Er</p></section>`);
 }
 function go(id){
  navToken++;currentScreen=id;
