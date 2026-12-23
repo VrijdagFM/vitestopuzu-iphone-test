@@ -91,7 +91,7 @@ video{width:100%;aspect-ratio:16/9;background:#000;border-radius:18px}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem("vt_"+k))??d}catch(e){return d}},set(k,v){localStorage.setItem("vt_"+k,JSON.stringify(v))}};
-let S=Object.assign({lang:"tr",theme:"istanbul",night:false,voice:true,greet:true,greetWeather:true,assistant:true,aiKey:"",aiModel:"gemini-2.5-flash",greetName:"Vites",intro:true,ev:"",is:"",profiles:[],active:-1,shortcuts:[],epgUrl:"",pin:"",recent:[],park:null},store.get("settings",{}));
+let S=Object.assign({lang:"tr",theme:"istanbul",night:false,voice:true,greet:true,greetWeather:true,assistant:true,ttsStyle:"neseli",aiKey:"",aiModel:"gemini-2.5-flash",greetName:"Vites",intro:true,ev:"",is:"",profiles:[],active:-1,shortcuts:[],epgUrl:"",pin:"",recent:[],park:null},store.get("settings",{}));
 const save=()=>store.set("settings",S);
 const I18N={
 tr:{radio:"Radyo",radioS:"Bas, çalsın",nav:"Navigasyon",navS:"Yol tarifi",radar:"Radar",radarS:"Kamera uyarısı",speed:"Hızım",speedS:"Kaçla gidiyorum",tv:"TV IPTV",tvS:"M3U • Xtream • Stalker",park:"Park Yeri",parkS:"Arabam nerede",fuel:"Benzinlik",fuelS:"Yakıt ve şarj",weather:"Hava",weatherS:"Bugün nasıl?",phone:"Telefon",phoneS:"Hızlı ara",whatsapp:"WhatsApp",whatsappS:"Mesaj gönder",homework:"Ev / İş",homeworkS:"Kayıtlı adresler",themes:"Temalar",themesS:"Görünümü değiştir",settings:"Ayarlar",settingsS:"Uygulamayı düzenle",cast:"Ekran Yansıtma",castS:"Televizyona yansıt",assistant:"Asistan",assistantS:"Sesli komut ver",offline:"Harita",offlineS:"İnternetsiz harita",apps:"Uygulama Ekle",appsS:"Kısayol ekle",hospital:"Hastane",hospitalS:"Yakındakiler",hotel:"Otel",hotelS:"Yakındakiler",pharmacy:"Eczane",pharmacyS:"Yakındakiler",rest:"Mola Yeri",restS:"Dinlenme tesisi",back:"Geri"},
@@ -274,7 +274,10 @@ try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthe
 function speakTR(txt){
  try{const u=new SpeechSynthesisUtterance(txt);u.lang="tr-TR";
   const v=pickTurkishVoice();if(v)u.voice=v;
-  u.pitch=1.05;u.rate=0.96;
+  const st=S.ttsStyle||"neseli";
+  if(st==="sicak"){u.pitch=1.0;u.rate=0.94}
+  else if(st==="yumusak"){u.pitch=1.08;u.rate=0.90}
+  else{u.pitch=1.18;u.rate=1.02}
   speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
  const a=$("#asstAnswer");if(a)a.textContent=txt;
 }
@@ -542,7 +545,8 @@ function settingsScreen(open=""){
  ${cat("asistan","🎙️","Asistan","Sesli karşılama, komutlar ve yapay zekâ",`
    <div class="subcard"><h3>VitesEnGo Asistan</h3>
    ${sw("assistant","Asistan açık","Mikrofon düğmesi asistanı açar. Komutları asistan kendi anlar ve yapar, kendi sesiyle konuşur")}
-   <button class="btn block sec" onclick="go('assistant')">🎙️ Şimdi konuş</button><p class="sub">Asistan sesi: güzel Türkçe bayan sesi önceliklidir.</p><button class="btn block sec" onclick="speakTR('Hoş geldin, ben VitesEnGo asistanıyım. Keyifli sürüşler dilerim.')">🔊 Asistan sesini dene</button></div>
+   <button class="btn block sec" onclick="go('assistant')">🎙️ Şimdi konuş</button><p class="sub">Asistan sesi: güzel Türkçe bayan sesi önceliklidir. Sesler telefonun kendi sesleridir; her telefonda biraz farklı duyulabilir.</p>
+   ${[["sicak","🌸 Sıcak","Sakin ve sıcak konuşur"],["yumusak","🕊️ Yumuşak","Yavaş ve yumuşak konuşur"],["neseli","😊 Neşeli","Canlı ve neşeli konuşur (varsayılan)"]].map(([id,n,sub])=>`<button class="btn block sec" onclick="S.ttsStyle='${id}';save();speakTR('Hoş geldin'+(String(S.greetName||'').trim()?' '+String(S.greetName).trim():'')+'. Keyifli sürüşler dilerim.');settingsScreen('asistan')">${(S.ttsStyle||"neseli")===id?"✓ ":""}${n} — ${sub}</button>`).join("")}<button class="btn block sec" onclick="speakTR('Hoş geldin'+(String(S.greetName||'').trim()?' '+String(S.greetName).trim():'')+'. Keyifli sürüşler dilerim.')">🔊 Asistan sesini dene</button></div>
    <div class="subcard"><h3>Yapay zekâ</h3>
    <p class="sub">İsteğe bağlı: Gemini, asistanın bilmediği sorular için yalnızca internetten bilgi getirir. Radyo, navigasyon, hava durumu gibi komutlar anahtarsız, telefonda çalışır. Yapay zekâ kullanıldığında sorunun yazısı Google'a gider.</p>
    <p class="sub">Ücretsiz anahtar nasıl alınır?<br>1. Aşağıdaki "Anahtar al" düğmesine bas, Google hesabınla gir.<br>2. "Create API key" (API anahtarı oluştur) düğmesine bas.<br>3. Çıkan anahtarı kopyala, buraya yapıştır, ✓ düğmesine bas.<br>Anahtar yalnızca bu telefonda saklanır, kimseyle paylaşma.</p>
