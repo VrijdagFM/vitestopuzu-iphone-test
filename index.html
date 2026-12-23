@@ -114,7 +114,7 @@ const tiles=[
  ["themes","temalar","#ff00aa","#8c00ff"],["settings","ayarlar","#505f78","#283246"],
  ["assistant","asistan","#7c3aed","#ff7a00"],["cast","yansitma","#008cff","#00c8c8"],["offline","harita","#0a7a5c","#123a7a"],["hospital","hastane","#0a7a5c","#123a7a"],["hotel","otel","#7c3aed","#123a7a"],["pharmacy","hastane","#00a046","#123a7a"],["rest","mola","#ff8c00","#123a7a"],["apps","uygulamaekle","#145ac8","#00a0c8"]];
 function home(){
- navToken++;currentScreen="home";
+ navToken++;currentScreen="home";try{sessionStorage.setItem("vt_screen","home")}catch(e){}
  applyLook();
  $("#app").innerHTML=`
  <header style="min-height:0;align-items:center"><img src="assets/header-logo.png" alt="VitesEnGo" style="width:56%;max-width:300px;background:rgba(4,18,54,.55);border-radius:18px;padding:6px 8px">
@@ -567,7 +567,7 @@ function settingsScreen(open=""){
  ${cat("ana","🏠","Ana ekran","Kısayollar ve adresler",`<button class="btn block sec" onclick="go('homework')">🏠 Ev / İş Adresleri</button><button class="btn block sec" onclick="go('themes')">🎨 Temalar</button><button class="btn block sec" onclick="appsScreen()">➕ Uygulama Ekle — kısayol ekle</button><button class="btn block sec" onclick="fuelCalcScreen()">⛽ Yakıt Hesabı — L/100 km hesapla</button>`)}
  ${cat("sistem","🧩","Sistem","Güncelleme ve hakkında",`
    <p><b>Sürüm:</b> iPhone Web v1.8</p>
-   <p class="sub"><b>Yenilikler v1.8:</b> Karşılama adı herkesin kendi adını yazacağı şekilde düzenlendi; isim yazılmazsa karşılama isimsiz söylenir.</p>
+   <p class="sub"><b>Yenilikler v1.8:</b> Karşılama adı herkesin kendi adını yazacağı şekilde düzenlendi; isim yazılmazsa karşılama isimsiz söylenir. Uygulamadan çıkıp dönünce aynı ekran korunur, açılış videosu ve karşılama tekrar oynamaz.</p>
    <p class="sub"><b>Yenilikler v1.6:</b> Hastane, Otel, Eczane ve Mola listeleri düzeltildi. Uygulama Ekle ile kısayol kutucuğu eklenir. Yakıt Hesabı Ayarlar içinde. Yeni logo: VITES siyah, EN beyaz, GO turuncu.</p>
    <p class="sub">Güncelleme buradan yapılır: yeni sürüm yayınlanınca bu düğmeye bas, sayfa yenilenir.</p>
    <button class="btn block sec" onclick="location.reload(true)">🔄 Güncellemeyi Kontrol Et</button>`)}
@@ -731,7 +731,7 @@ function iptvSettings(){
  <section class="card center"><h3>Hakkında</h3><p class="mut">VitesEnGo iPhone Web v1.8<br>Vitese at ve git!<br>VitesHub — made by C.Er</p></section>`);
 }
 function go(id){
- navToken++;currentScreen=id;
+ navToken++;currentScreen=id;try{sessionStorage.setItem("vt_screen",id)}catch(e){}
  window.scrollTo(0,0);
  if(id==="nav")return navScreen();
  if(id==="speed")return speedScreen(false);
@@ -748,12 +748,20 @@ function go(id){
  if(simpleScreens(id))return;
  home();
 }
-applyLook();home();
-if(S.intro){const intro=$("#intro"),vid=$("#introVideo");intro.classList.remove("hidden");
+applyLook();
+// Donus: Safari sekmeyi yenilese bile ayni ekran korunur,
+// acilis videosu ve karsilama ayni oturumda tekrar oynamaz.
+let vtReturning=false,vtScreen="home";
+try{vtReturning=sessionStorage.getItem("vt_started")==="1";
+ vtScreen=sessionStorage.getItem("vt_screen")||"home";
+ sessionStorage.setItem("vt_started","1")}catch(e){}
+if(vtReturning&&vtScreen&&vtScreen!=="home")go(vtScreen);else home();
+if(vtReturning)greeted=true;
+if(!vtReturning&&S.intro){const intro=$("#intro"),vid=$("#introVideo");intro.classList.remove("hidden");
  let done=false;const hide=()=>{if(done)return;done=true;try{vid.pause()}catch(e){}intro.style.opacity="0";setTimeout(()=>intro.classList.add("hidden"),460);maybeGreet()};
  intro.onclick=hide;vid.addEventListener("ended",hide);vid.addEventListener("error",()=>setTimeout(hide,1200));
  const pr=vid.play();if(pr&&pr.catch)pr.catch(()=>{});setTimeout(hide,6500);}
-if(!S.intro)maybeGreet();
+if(!vtReturning&&!S.intro)maybeGreet();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body></html>
